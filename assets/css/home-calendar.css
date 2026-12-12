@@ -1,0 +1,125 @@
+/* The month axis and the squares share a column for every week. */
+.quiet-home-page .usage-section {
+  --calendar-gap: 3px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "heading totals" "calendar calendar";
+  row-gap: 12px;
+}
+.quiet-home-page #usage-title { grid-area: heading; }
+.quiet-home-page .usage-stats { grid-area: totals; }
+.quiet-home-page .usage-section noscript,
+.page.quiet-home-page .usage-section .usage-detail { grid-area: calendar; }
+.page.quiet-home-page .usage-section :is(noscript p, .usage-detail) {
+  margin: 0;
+  color: var(--muted);
+  font: var(--metadata-size)/1.6 var(--font-ui);
+}
+.quiet-home-page .usage-scroll {
+  grid-area: calendar;
+  min-width: 0;
+  padding-block: 2px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  /* The first view stays at the newest week, including after a rotation. */
+  direction: rtl;
+}
+.quiet-home-page #usage-calendar {
+  direction: ltr;
+  /* Keep touch targets usable; the viewport determines how many weeks fit. */
+  width: max(100%, calc((24px + var(--calendar-gap)) * var(--weeks) - var(--calendar-gap)));
+}
+/* Keep the following papers in place while the embedded calendar initializes. */
+html.js .usage-section[data-state="pending"]::before {
+  content: "";
+  grid-area: totals;
+  block-size: 2.85rem;
+}
+html.js .usage-section[data-state="pending"] #usage-calendar:empty::before {
+  content: "";
+  display: block;
+  box-sizing: content-box;
+  /* Month labels and their margin, then seven rows of square days and gutters. */
+  height: calc(1.4 * var(--caption-size) + 6px);
+  padding-top: calc((100% + var(--calendar-gap)) * 7 / var(--weeks) - var(--calendar-gap));
+}
+.quiet-home-page .usage-months,
+.quiet-home-page .usage-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--calendar-gap);
+}
+.quiet-home-page .usage-months {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font: 500 var(--caption-size)/1.4 var(--font-ui);
+}
+.usage-month { display: flex; }
+.usage-month > span { position: sticky; left: 0; }
+.usage-month.is-last-week { justify-content: flex-end; }
+.quiet-home-page .usage-day:hover,
+.quiet-home-page .usage-day[data-inspected] {
+  transform: none;
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+@media (hover: none) {
+  .quiet-home-page .usage-day:hover:not([data-inspected], :focus-visible) { outline: none; }
+}
+.quiet-home-page .usage-day:focus-visible {
+  transform: none;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--paper);
+}
+.quiet-home-page .usage-tooltip {
+  inset: 0 auto auto 0;
+  min-width: 13ch;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quiet-home-page .usage-tooltip[data-follow] {
+    transition: transform 85ms cubic-bezier(.18,.7,.3,1);
+  }
+}
+@media (min-width: 61.3125em) {
+  .quiet-home-page #usage-calendar { width: 100%; }
+}
+@media (max-width: 29em) {
+  .quiet-home-page .usage-section {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "totals" "calendar";
+  }
+  .quiet-home-page .usage-stats { flex-wrap: wrap; gap: .5rem 1.75rem; }
+}
+html.no-js.quiet-home-page .usage-section,
+.quiet-home-page .usage-section[data-state="unavailable"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "heading" "calendar";
+}
+html.no-js .usage-scroll,
+.usage-section[data-state="unavailable"] .usage-scroll { display: none; }
+
+/* Keep the calendar readable in the visitor's own high-contrast palette. */
+@media (forced-colors: active) {
+  .quiet-home-page .usage-day {
+    forced-color-adjust: none;
+    --zero: Canvas;
+    --line: CanvasText;
+    --accent: Highlight;
+    --paper: Canvas;
+    --ink: Highlight;
+    --heat-1: color-mix(in srgb, CanvasText 25%, Canvas);
+    --heat-2: color-mix(in srgb, CanvasText 42%, Canvas);
+    --heat-3: color-mix(in srgb, CanvasText 60%, Canvas);
+    --heat-4: color-mix(in srgb, CanvasText 80%, Canvas);
+    --heat-5: CanvasText;
+  }
+  .quiet-home-page .usage-day[data-level="missing"] {
+    opacity: 1;
+    box-shadow: none;
+    border: 1px dashed GrayText;
+  }
+  .quiet-home-page .usage-day[data-level="zero"] { border: 1px solid CanvasText; }
+}

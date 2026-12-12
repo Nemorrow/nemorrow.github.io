@@ -1,30 +1,51 @@
 <section class="publications-section" aria-labelledby="publications">
   <div class="publications-heading">
-    <h2 id="publications">Publications</h2>
+    <h2 id="publications" tabindex="-1">Publications</h2>
     <p class="publications-note">* Co-first authors</p>
   </div>
   {% for group in site.data.home_publications %}
   <h3 class="publications-group">{{ group.label }}</h3>
-  <ul class="publication-list">
+  <ul class="publication-list" role="list">
     {% for paper in group.papers %}
-    <li class="publication-item">
+    {% assign paper_link = paper.links | where: "label", "Paper" | first %}
+    {% assign title_url = paper.landing_url | default: paper_link.url %}
+    <li class="publication-item" id="paper-{{ paper.citation_id | escape }}">
       <div class="publication-meta">
-        <span class="publication-badge{% if group.label == 'Preprints' %} is-preprint{% endif %}">{{ paper.badge }} <time datetime="{{ paper.year }}">{{ paper.year }}</time></span>
+        <a class="publication-badge{% if group.label == 'Preprints' %} is-preprint{% endif %}"
+           href="#paper-{{ paper.citation_id | escape }}" title="Link to this publication"
+           aria-label="{{ paper.badge | escape }} {{ paper.year }} — permalink to {{ paper.title | escape }}">{{ paper.badge | escape }} <time datetime="{{ paper.year }}">{{ paper.year }}</time></a>
       </div>
       <div class="publication-body">
-        <div class="publication-title-row">
-          <h4 class="publication-title">{{ paper.title | escape }}</h4>
-        </div>
+        <h4 class="publication-title">
+          {% if title_url and title_url != empty %}
+            <a href="{{ title_url | relative_url | escape }}"{% if paper.landing_url %} title="Read abstract"{% endif %}>{{ paper.title | escape }}</a>
+          {% else %}
+            {{ paper.title | escape }}
+          {% endif %}
+        </h4>
         <div class="publication-authors">{{ paper.authors | markdownify }}</div>
-      </div>
-      <div class="publication-links" aria-label="Resources for {{ paper.title | escape }}">
-          {% for link in paper.links %}<a href="{{ link.url | relative_url }}">{{ link.label }}</a>{% endfor %}
-          <button type="button" class="bibtex-toggle" aria-expanded="false" aria-controls="bib-{{ paper.citation_id }}">BibTeX</button>
+        <div class="publication-links">
+          {% for link in paper.links %}
+            {% assign resource_label = link.label %}
+            {% if link.url contains 'openreview.net/pdf?' or link.url contains 'arxiv.org/pdf/' %}
+              {% assign resource_label = link.label | append: ' (PDF)' %}
+            {% endif %}
+            <a href="{{ link.url | relative_url | escape }}" aria-label="{{ resource_label | escape }} — {{ paper.title | escape }}"{% if resource_label != link.label %} title="{{ resource_label | escape }}"{% endif %}{% if link.preview %} data-poster-src="{{ link.preview | relative_url | escape }}"{% endif %}>{{ link.label | escape }}</a>
+          {% endfor %}
+          <a class="bibtex-download" href="data:text/plain;charset=utf-8,{{ paper.bibtex | url_encode | replace: '+', '%20' }}" download="{{ paper.citation_id | escape }}.bib" aria-label="Download .bib — BibTeX for {{ paper.title | escape }}">BibTeX</a>
+          <button type="button" class="bibtex-toggle" aria-label="BibTeX — {{ paper.title | escape }}" aria-expanded="false" aria-controls="bib-{{ paper.citation_id }}" hidden>BibTeX</button>
         </div>
         <div class="publication-citation" id="bib-{{ paper.citation_id }}" hidden>
-          <div class="citation-toolbar"><span>BibTeX</span><button type="button" class="bibtex-copy" aria-live="polite" aria-atomic="true">Copy</button><span class="citation-status" role="status"></span></div>
-          <pre><code>{{ paper.bibtex | escape }}</code></pre>
+          <div class="citation-clip"><div class="citation-card">
+            <div class="citation-toolbar">
+              <span>BibTeX</span>
+              <button type="button" class="bibtex-copy" aria-live="polite" aria-atomic="true">Copy</button>
+            </div>
+            <span class="citation-status" role="status"></span>
+            <pre><code tabindex="-1">{{ paper.bibtex | escape }}</code></pre>
+          </div></div>
         </div>
+      </div>
     </li>
     {% endfor %}
   </ul>

@@ -13,6 +13,21 @@
 <meta name="MobileOptimized" content="320">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+{% if page.page_class == 'quiet-home-page' %}
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#faf9f6" id="home-theme-color">
+<script>
+(function () {
+  var theme;
+  try { theme = localStorage.getItem('homepage-theme'); } catch (_) {}
+  if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="color-scheme"]').content = theme;
+  if (theme === 'dark') document.getElementById('home-theme-color').content = '#181d1b';
+})();
+</script>
+{% endif %}
+
 <script>
   document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
 </script>

@@ -4,6 +4,7 @@
     "papers": [
       {
         "title": "Stabilizing Off-policy LLM Optimization with Prefix Importance Ratio",
+        "landing_url": "https://arxiv.org/abs/2601.22718",
         "authors": "**Shiye Lei**, Zhihao Cheng, and Dacheng Tao",
         "venue": "Advances in Neural Information Processing Systems",
         "badge": "NeurIPS",
@@ -15,7 +16,8 @@
           },
           {
             "label": "Poster",
-            "url": "/files/minpro_poster_neurips26.pdf"
+            "url": "/files/minpro_poster_neurips26.pdf",
+            "preview": "/assets/images/posters/lei2026stabilizing.webp"
           }
         ],
         "citation_id": "lei2026stabilizing",
@@ -28,8 +30,9 @@
       },
       {
         "title": "EAPO: Enhancing Policy Optimization with On-Demand Expert Assistance",
+        "landing_url": "https://proceedings.mlr.press/v306/song26p.html",
         "authors": "Siyao Song, Cong Ma, Zhihao Cheng, **Shiye Lei**, Minghao Li, Ying Zeng, Huaixiao Tou, and Kai Jia",
-        "venue": "International Conference on Machine Learning",
+        "venue": "Proceedings of the 43rd International Conference on Machine Learning",
         "badge": "ICML",
         "year": "2026",
         "links": [
@@ -39,16 +42,18 @@
           }
         ],
         "citation_id": "song2026eapo",
-        "bibtex": "@inproceedings{song2026eapo,\n  title = {{EAPO: Enhancing Policy Optimization with On-Demand Expert Assistance}},\n  author = {Song, Siyao and Ma, Cong and Cheng, Zhihao and Lei, Shiye and Li, Minghao and Zeng, Ying and Tou, Huaixiao and Jia, Kai},\n  year = {2026},\n  booktitle = {International Conference on Machine Learning},\n  url = {https://openreview.net/forum?id=luykjYIvEs}\n}",
+        "bibtex": "@inproceedings{song2026eapo,\n  title = {{EAPO}: Enhancing Policy Optimization with On-Demand Expert Assistance},\n  author = {Song, Siyao and Ma, Cong and Cheng, Zhihao and Lei, Shiye and Li, Minghao and Zeng, Ying and Tou, Huaixiao and Jia, Kai},\n  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},\n  series = {Proceedings of Machine Learning Research},\n  volume = {306},\n  pages = {114802--114823},\n  publisher = {PMLR},\n  year = {2026},\n  url = {https://openreview.net/forum?id=luykjYIvEs}\n}",
         "citation_sources": [
           "https://icml.cc/virtual/2026/poster/61893",
-          "https://openreview.net/forum?id=luykjYIvEs"
+          "https://openreview.net/forum?id=luykjYIvEs",
+          "https://proceedings.mlr.press/v306/song26p.html"
         ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "Conference website confirms title, author order and year. Proceedings volume and page range were not located and are intentionally omitted. OpenReview forum supplied by the author; browser verification prevented retrieval of its official BibTeX export."
+        "citation_checked_on": "2026-12-12",
+        "citation_note": "The PMLR proceedings confirm the authors, title, conference, year, volume and page range."
       },
       {
         "title": "Offline Behavioral Data Selection",
+        "landing_url": "https://arxiv.org/abs/2512.18246",
         "authors": "**Shiye Lei**, Zhihao Cheng, and Dacheng Tao",
         "venue": "Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1",
         "badge": "KDD",
@@ -64,7 +69,8 @@
           },
           {
             "label": "Poster",
-            "url": "/files/kdd26_poster.pdf"
+            "url": "/files/kdd26_poster.pdf",
+            "preview": "/assets/images/posters/lei2026offline.webp"
           }
         ],
         "citation_id": "lei2026offline",
@@ -149,6 +155,7 @@
       },
       {
         "title": "Offline Behavior Distillation",
+        "landing_url": "https://neurips.cc/virtual/2024/poster/96389",
         "authors": "**Shiye Lei**, Sen Zhang, and Dacheng Tao",
         "venue": "Advances in Neural Information Processing Systems",
         "badge": "NeurIPS",
@@ -164,7 +171,8 @@
           },
           {
             "label": "Poster",
-            "url": "../images/obd_poster.png"
+            "url": "../images/obd_poster.png",
+            "preview": "/assets/images/posters/lei2024offline.webp"
           }
         ],
         "citation_id": "lei2024offline",
@@ -228,6 +236,7 @@
     "papers": [
       {
         "title": "Revisiting LLM Reasoning via Information Bottleneck",
+        "landing_url": "https://arxiv.org/abs/2507.18391",
         "authors": "**Shiye Lei**, Zhihao Cheng, Kai Jia, and Dacheng Tao",
         "venue": "arXiv preprint",
         "badge": "Preprint",
@@ -248,6 +257,7 @@
       },
       {
         "title": "EarthSynth: Generating Informative Earth Observation with Diffusion Models",
+        "landing_url": "https://arxiv.org/abs/2505.12108",
         "authors": "Jiancheng Pan\\*, **Shiye Lei\\***, Yuqian Fu, Jiahao Li, Yanxing Liu, Yuze Sun, Xiao He, Long Peng, Xiaomeng Huang, and Bo Zhao",
         "venue": "arXiv preprint",
         "badge": "Preprint",
@@ -256,6 +266,10 @@
           {
             "label": "Paper",
             "url": "https://arxiv.org/pdf/2505.12108"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/jaychempan/EarthSynth"
           }
         ],
         "citation_id": "pan2025earthsynth",
@@ -268,6 +282,7 @@
       },
       {
         "title": "State Diversity Matters in Offline Behavior Distillation",
+        "landing_url": "https://arxiv.org/abs/2512.06692",
         "authors": "**Shiye Lei**, Zhihao Cheng, and Dacheng Tao",
         "venue": "arXiv preprint",
         "badge": "Preprint",
@@ -288,6 +303,7 @@
       },
       {
         "title": "Spatial-Temporal-Fusion BNN: Variational Bayesian Feature Layer",
+        "landing_url": "https://arxiv.org/abs/2112.06281",
         "authors": "**Shiye Lei**, Zhuozhuo Tu, Leszek Rutkowski, Feng Zhou, Li Shen, Fengxiang He, and Dacheng Tao",
         "venue": "arXiv preprint",
         "badge": "Preprint",
@@ -308,6 +324,7 @@
       },
       {
         "title": "Neural networks behave as hash encoders: An empirical study",
+        "landing_url": "https://arxiv.org/abs/2101.05490",
         "authors": "Fengxiang He\\*, **Shiye Lei\\***, Jianmin Ji, and Dacheng Tao",
         "venue": "arXiv preprint",
         "badge": "Preprint",

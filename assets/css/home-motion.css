@@ -10,20 +10,14 @@ body.quiet-home-page .sidebar > [itemscope] {
   transform: none;
 }
 
-@keyframes home-section-reveal {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--home-reveal-x, 0), var(--home-reveal-y, 12px), 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@keyframes home-intro {
+  from { opacity: .8; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes home-detail-reveal {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
+@keyframes home-scroll-in {
+  from { transform: translateY(6px); }
+  to { transform: none; }
 }
 
 @keyframes home-soft-fade {
@@ -32,63 +26,67 @@ body.quiet-home-page .sidebar > [itemscope] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .quiet-home-page .home-name,
-  .quiet-home-page div.author__avatar,
-  .quiet-home-page .author__content,
-  .quiet-home-page .home-education,
-  .quiet-home-page .home-contact,
-  .quiet-home-page .page__content > p,
-  .quiet-home-page .usage-section,
-  .quiet-home-page .publications-heading,
-  .quiet-home-page .publications-group,
-  .quiet-home-page .publication-item,
-  .quiet-home-page .academic-service-heading,
-  .quiet-home-page .service-group {
-    animation: home-section-reveal 640ms cubic-bezier(.18, .72, .25, 1)
-      var(--home-reveal-delay, 0ms) both;
+  /* Change palette in place; the page and its illustrations stay still. */
+  html.quiet-home-page.theme-settling,
+  html.quiet-home-page.theme-settling :is(body, h1, h2, h3, h4, p, a, button, strong, time, .publication-badge, .citation-card, .publications-heading, .publication-item, .home-education, .usage-section, .usage-stats) {
+    transition: background-color 240ms ease-in-out, color 240ms ease-in-out, border-color 240ms ease-in-out;
+  }
+  .quiet-home-page .theme-toggle svg { transition: opacity 160ms ease-out; }
+
+  html.home-intro .home-name,
+  html.home-intro div.author__avatar,
+  html.home-intro .author__content,
+  html.home-intro .bio-lead,
+  html.home-intro .bio-background {
+    animation: home-intro 360ms cubic-bezier(.2,.72,.24,1) backwards;
   }
 
-  .quiet-home-page .home-name {
-    --home-reveal-x: -6px;
-    --home-reveal-y: 0px;
-    animation-duration: 480ms;
-  }
-
-  .quiet-home-page div.author__avatar,
-  .quiet-home-page .author__content,
-  .quiet-home-page .home-education,
-  .quiet-home-page .home-contact {
-    --home-reveal-x: -10px;
-    --home-reveal-y: 4px;
-  }
-
-  .quiet-home-page div.author__avatar { --home-reveal-delay: 30ms; }
-  .quiet-home-page .author__content { --home-reveal-delay: 70ms; }
-  .quiet-home-page .home-education { --home-reveal-delay: 110ms; }
-  .quiet-home-page .home-contact { --home-reveal-delay: 150ms; }
-  .quiet-home-page .page__content > p:first-of-type { --home-reveal-delay: 55ms; }
-  .quiet-home-page .page__content > p:nth-of-type(2) { --home-reveal-delay: 100ms; }
-  .quiet-home-page .usage-section { --home-reveal-delay: 145ms; }
-  .quiet-home-page .publications-heading { --home-reveal-delay: 185ms; }
-  .quiet-home-page .publications-group { --home-reveal-delay: 205ms; }
-  .quiet-home-page .publication-item { --home-reveal-delay: 225ms; }
-
-  /* Unanimated content is visible; observation never adds a hidden state. */
-  body.quiet-home-page .home-motion-scroll:not(.home-motion-visible) {
+  html.home-intro .author__content, html.home-intro .bio-lead { animation-delay: 25ms; }
+  html.home-intro .bio-background { animation-delay: 50ms; }
+  html.home-intro :is(.home-name, .author__content, .bio-lead, .bio-background):focus-within {
     animation: none;
   }
 
-  body.quiet-home-page .home-motion-scroll.home-motion-visible {
-    animation: home-section-reveal 620ms cubic-bezier(.18, .72, .25, 1)
-      var(--home-scroll-delay, 0ms) both;
+  /* Ease into place only at the viewport edge. Text keeps its full contrast. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 56px) {
+    html.quiet-home-page :is(
+      .home-education, .home-contact, .usage-section, .publications-heading,
+      .publications-group, .publication-item, .academic-service-heading, .service-group
+    ):not(:focus-within, :target, :has(:target)) {
+      animation: home-scroll-in auto linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 56px;
+    }
   }
 
-  body.quiet-home-page .home-motion-static {
-    animation: none;
+  /* Keep the native hidden/open states authoritative while the rows settle. */
+  @supports (transition-behavior: allow-discrete) {
+    .quiet-home-page .publication-citation {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 200ms cubic-bezier(.25,.7,.25,1), display 200ms allow-discrete;
+    }
+    .quiet-home-page .publication-citation[hidden] {
+      display: none;
+      grid-template-rows: 0fr;
+    }
+    @starting-style {
+      .quiet-home-page .publication-citation:not([hidden]) { grid-template-rows: 0fr; }
+    }
   }
 
-  .quiet-home-page .publication-citation:not([hidden]) {
-    animation: home-detail-reveal 180ms ease-out;
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .home-education::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: clip;
+    }
+    .home-education.education-interactive::details-content {
+      transition: grid-template-rows 200ms cubic-bezier(.25,.7,.25,1), content-visibility 200ms allow-discrete;
+    }
+    .home-education[open]::details-content { grid-template-rows: 1fr; }
+    .home-education ol { min-block-size:0; overflow:hidden; }
+    .home-education.education-interactive summary::after { transition: transform 180ms ease; }
   }
 
   .quiet-home-page .usage-tooltip:not([hidden]) {
@@ -96,21 +94,9 @@ body.quiet-home-page .sidebar > [itemscope] {
   }
 
   .quiet-home-page .theme-toggle {
-    transition: background-color 200ms ease, color 200ms ease, transform 160ms ease;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  .quiet-home-page .theme-toggle:active { transform: scale(.94); }
-  .quiet-home-page .theme-toggle svg { animation: home-soft-fade 160ms ease-out; }
-}
-
-@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  .quiet-home-page div.author__avatar,
-  .quiet-home-page .author__content,
-  .quiet-home-page .home-education,
-  .quiet-home-page .home-contact {
-    --home-reveal-x: 0px;
-    --home-reveal-y: 9px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

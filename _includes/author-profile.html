@@ -7,7 +7,13 @@
 <div itemscope itemtype="http://schema.org/Person">
 
   <div class="author__avatar">
-    {% if author.avatar contains "://" %}
+    {% if page.page_class == 'quiet-home-page' and author.avatar == 'profile4.jpg' %}
+      <picture class="home-portrait">
+        <source type="image/webp" sizes="(max-width: 47.5em) 86px, 148px"
+          srcset="{{ '/assets/images/profile4-192.webp' | relative_url }} 192w, {{ '/assets/images/profile4-300.webp' | relative_url }} 300w, {{ '/assets/images/profile4-448.webp' | relative_url }} 448w">
+        <img src="{{ author.avatar | prepend: '/images/' | relative_url }}" class="author__avatar" width="148" height="148" alt="">
+      </picture>
+    {% elsif author.avatar contains "://" %}
     	<img src="{{ author.avatar }}" alt="{{ author.name }}">
     {% else %}
     	<img src="{{ author.avatar | prepend: "/images/" | prepend: base_path }}" class="author__avatar" alt="{{ author.name }}">
@@ -15,16 +21,17 @@
   </div>
 
   <div class="author__content">
-    <h3 class="author__name">{{ author.name }}</h3>
+    {% if page.page_class == 'quiet-home-page' %}
+      <h1 class="author__name" itemprop="name">{{ author.name }}</h1>
+    {% else %}
+      <h3 class="author__name">{{ author.name }}</h3>
+    {% endif %}
     {% if author.bio %}<p class="author__bio">{{ author.bio }}</p>{% endif %}
   </div>
 
   {% if page.page_class == 'quiet-home-page' %}
-    {% include home-education.html %}
-  {% endif %}
-
-  {% if page.page_class == 'quiet-home-page' %}
     {% include home-contact.html %}
+    {% include home-education.html %}
   {% else %}
   <div class="author__urls-wrapper">
     <button class="btn btn--inverse">Follow</button>

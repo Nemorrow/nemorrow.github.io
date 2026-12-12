@@ -1,8 +1,12 @@
-<section class="usage-section" id="activity" aria-labelledby="usage-title" data-usage-endpoint="{{ site.token_usage.endpoint | default: '' | escape }}" data-usage-url="{{ '/assets/data/codex-usage.json' | relative_url }}">
-  <script type="application/json" id="usage-initial-data">{{ site.data.token_usage_snapshot | jsonify }}</script>
+{% assign snapshot = site.data.token_usage_snapshot %}
+{% if snapshot.schemaVersion == 1 and snapshot.days.first %}
+  {% assign last_weekday = snapshot.coverage.lastDate | default: snapshot.days.last.date | date: '%w' %}
+{% endif %}
+<section class="usage-section" id="activity" aria-labelledby="usage-title"{% if last_weekday %} data-state="pending"{% endif %} data-usage-endpoint="{{ site.token_usage.endpoint | default: '' | escape }}" data-usage-url="{{ '/assets/data/codex-usage.json' | relative_url }}">
+  <script type="application/json" id="usage-initial-data">{{ snapshot | jsonify }}</script>
   <h2 id="usage-title">Token Usage</h2>
   <div class="usage-stats" id="usage-stats" hidden></div>
-  <div class="usage-scroll" aria-label="Daily token calendar"><div id="usage-calendar"></div></div>
+  <div class="usage-scroll" role="group" aria-label="Daily token calendar"><div id="usage-calendar"{% if last_weekday %} style="--weeks:{% if last_weekday == '6' %}26{% else %}27{% endif %}"{% endif %}></div></div>
   <p id="usage-detail" class="usage-detail" aria-live="polite"></p>
   <noscript><p>Enable JavaScript to view the calendar. <a href="{{ '/assets/data/codex-usage.json' | relative_url }}">Usage data</a>.</p></noscript>
 </section>

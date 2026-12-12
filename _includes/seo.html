@@ -54,6 +54,18 @@
   <meta property="og:description" content="{{ seo_description }}">
 {% endif %}
 
+{% if page.page_class == 'quiet-home-page' %}
+  {% assign profile_url = '/' | absolute_url %}
+  {% if site.author.avatar contains '://' %}
+    {% assign profile_image = site.author.avatar %}
+  {% else %}
+    {% assign profile_image = site.author.avatar | prepend: '/images/' | absolute_url %}
+  {% endif %}
+  <meta property="og:type" content="profile">
+  <meta property="og:image" content="{{ profile_image | escape }}">
+  <meta property="og:image:alt" content="{{ site.author.name | escape }}">
+{% endif %}
+
 {% if site.twitter.username %}
   <meta name="twitter:site" content="@{{ site.twitter.username | replace: "@", "" }}">
   <meta name="twitter:title" content="{{ page.title | default: site.title | markdownify | strip_html | strip_newlines | escape_once }}">
@@ -114,7 +126,30 @@
   </script>
 {% endif %}
 
-{% if site.social %}
+{% if page.page_class == 'quiet-home-page' %}
+  {% assign profile_links = '' | split: ',' %}
+  {% if site.author.github %}
+    {% assign github_profile = site.author.github | prepend: 'https://github.com/' %}
+    {% assign profile_links = profile_links | push: github_profile %}
+  {% endif %}
+  {% if site.author.googlescholar %}
+    {% assign profile_links = profile_links | push: site.author.googlescholar %}
+  {% endif %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": {{ profile_url | jsonify }},
+      "mainEntity": {
+        "@type": "Person",
+        "name": {{ site.author.name | jsonify }},
+        "alternateName": {{ site.author.name_zh | jsonify }},
+        "image": {{ profile_image | jsonify }},
+        "sameAs": {{ profile_links | jsonify }}
+      }
+    }
+  </script>
+{% elsif site.social %}
   <script type="application/ld+json">
     {
       "@context" : "http://schema.org",
