@@ -1,12 +1,21 @@
 /* The month axis and the squares share a column for every week. */
 .quiet-home-page .usage-section {
   --calendar-gap: 3px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "heading totals" "calendar calendar";
+  grid-template-columns: minmax(0, 1fr) clamp(6rem, 10vw, 7.25rem);
+  grid-template-areas: "heading heading" "calendar totals";
+  column-gap: clamp(.75rem, 2vw, 1.5rem);
   row-gap: 12px;
 }
 .quiet-home-page #usage-title { grid-area: heading; }
-.quiet-home-page .usage-stats { grid-area: totals; }
+.quiet-home-page .usage-stats {
+  grid-area: totals;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-block-start: calc(1.4 * var(--caption-size) + 6px);
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: clamp(.5rem, 1.2vw, 1rem);
+}
 .quiet-home-page .usage-section noscript,
 .page.quiet-home-page .usage-section .usage-detail { grid-area: calendar; }
 .page.quiet-home-page .usage-section :is(noscript p, .usage-detail) {
@@ -31,11 +40,6 @@
   width: max(100%, calc((24px + var(--calendar-gap)) * var(--weeks) - var(--calendar-gap)));
 }
 /* Keep the following papers in place while the embedded calendar initializes. */
-html.js .usage-section[data-state="pending"]::before {
-  content: "";
-  grid-area: totals;
-  block-size: 2.85rem;
-}
 html.js .usage-section[data-state="pending"] #usage-calendar:empty::before {
   content: "";
   display: block;
@@ -83,15 +87,8 @@ html.js .usage-section[data-state="pending"] #usage-calendar:empty::before {
     transition: transform 85ms cubic-bezier(.18,.7,.3,1);
   }
 }
-@media (min-width: 61.3125em) {
+@media (min-width: 61.3125em) and (pointer: fine) {
   .quiet-home-page #usage-calendar { width: 100%; }
-}
-@media (max-width: 29em) {
-  .quiet-home-page .usage-section {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "heading" "totals" "calendar";
-  }
-  .quiet-home-page .usage-stats { flex-wrap: wrap; gap: .5rem 1.75rem; }
 }
 html.no-js.quiet-home-page .usage-section,
 .quiet-home-page .usage-section[data-state="unavailable"] {
