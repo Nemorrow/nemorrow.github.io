@@ -39,7 +39,7 @@ redirect_from:
   - /posts/2014/08/blog-post-3/
 ---
 
-I am an LLM researcher at [BandAI, Bytedance](https://bytedancebandai.notion.site/intro). I received my PhD and MPhil in Computer Science from the [University of Sydney](https://www.sydney.edu.au/engineering/schools/school-of-computer-science.html) in 2026 and 2022, advised by [Prof. Dacheng Tao](https://scholar.google.com/citations?user=RwlJNLcAAAAJ&hl=en). Prior to that, I received a BEng from the [Beihang University](https://ev.buaa.edu.cn/) in 2019.
+I am an LLM researcher at [BandAI, ByteDance](https://bytedancebandai.notion.site/intro). I received my PhD and MPhil in Computer Science from the [University of Sydney](https://www.sydney.edu.au/engineering/schools/school-of-computer-science.html) in 2026 and 2022, advised by [Prof. Dacheng Tao](https://scholar.google.com/citations?user=RwlJNLcAAAAJ&hl=en). Prior to that, I received a BEng from the [Beihang University](https://ev.buaa.edu.cn/) in 2019.
 {: .bio-lead }
 
 My research broadly focuses on LLM alignment, post-training, and reinforcement learning, with the goal of pushing the capabilities of frontier language models.
