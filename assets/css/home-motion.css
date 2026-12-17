@@ -1,15 +1,4 @@
 /* Animate individual sections; the sticky sidebar and page layout stay still. */
-body.quiet-home-page #main,
-body.quiet-home-page .page,
-body.quiet-home-page .page__inner-wrap,
-body.quiet-home-page .page__hero,
-body.quiet-home-page .sidebar,
-body.quiet-home-page .sidebar > [itemscope] {
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
-
 @keyframes home-intro {
   from { opacity: .8; transform: translateY(5px); }
   to { opacity: 1; transform: none; }
@@ -28,10 +17,13 @@ body.quiet-home-page .sidebar > [itemscope] {
 @media (prefers-reduced-motion: no-preference) {
   /* Change palette in place; the page and its illustrations stay still. */
   html.quiet-home-page.theme-settling,
-  html.quiet-home-page.theme-settling :is(body, h1, h2, h3, h4, p, a, button, strong, time, .publication-badge, .citation-card, .publications-heading, .publication-item, .home-education, .usage-section, .usage-stats) {
-    transition: background-color 240ms ease-in-out, color 240ms ease-in-out, border-color 240ms ease-in-out;
+  html.quiet-home-page.theme-settling :is(body, h1, h2, h3, h4, p, a, button, strong, time, .publication-badge, .citation-card, .publications-heading, .publication-group-heading, .publication-item, .home-education, .usage-section, .usage-stats, .usage-stats span, .usage-months, .profile-link svg, .usage-tooltip) {
+    transition: background-color 240ms ease-in-out, color 240ms ease-in-out, border-color 240ms ease-in-out, text-decoration-color 240ms ease-in-out;
   }
   .quiet-home-page .theme-toggle svg { transition: opacity 160ms ease-out; }
+  html.theme-settling .usage-day {
+    transition: background-color 240ms ease-in-out, box-shadow 240ms ease-in-out;
+  }
 
   html.home-intro .home-name,
   html.home-intro div.author__avatar,
@@ -51,7 +43,7 @@ body.quiet-home-page .sidebar > [itemscope] {
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 56px) {
     html.quiet-home-page :is(
       .home-education, .home-contact, .usage-section, .publications-heading,
-      .publications-group, .publication-item, .academic-service-heading, .service-group
+      .publication-item, .academic-service-heading, .service-group
     ):not(:focus-within, :target, :has(:target)) {
       animation: home-scroll-in auto linear both;
       animation-timeline: view(block);
@@ -80,12 +72,13 @@ body.quiet-home-page .sidebar > [itemscope] {
       display: grid;
       grid-template-rows: 0fr;
       overflow: clip;
+      overflow-clip-margin: 6px;
     }
     .home-education.education-interactive::details-content {
       transition: grid-template-rows 200ms cubic-bezier(.25,.7,.25,1), content-visibility 200ms allow-discrete;
     }
     .home-education[open]::details-content { grid-template-rows: 1fr; }
-    .home-education ol { min-block-size:0; overflow:hidden; }
+    .home-education ol { min-block-size:0; }
     .home-education.education-interactive summary::after { transition: transform 180ms ease; }
   }
 

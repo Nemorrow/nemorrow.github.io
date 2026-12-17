@@ -2,35 +2,56 @@
   <div class="publications-heading">
     <h2 id="publications" tabindex="-1">Publications</h2>
     <p class="publications-note">* Co-first authors</p>
+    <div id="publication-view" role="group" aria-label="Group publications" hidden>
+      <button type="button" data-group="topic" aria-pressed="true" aria-controls="publication-groups">By topic</button>
+      <button type="button" data-group="year" aria-pressed="false" aria-controls="publication-groups">By year</button>
+    </div>
   </div>
+  <div id="publication-groups">
   {% for group in site.data.home_publications %}
-  <h3 class="publications-group">{{ group.label }}</h3>
-  <ul class="publication-list" role="list">
+  {% assign group_id = group.label | slugify | prepend: "topic-" %}
+  <div class="publication-group">
+    <div class="publication-group-heading">
+      <h3 class="publications-group" id="{{ group_id }}">{{ group.label | escape }}</h3>
+    </div>
+    <ul class="publication-list" role="list" aria-labelledby="{{ group_id }}">
     {% for paper in group.papers %}
     {% assign paper_link = paper.links | where: "label", "Paper" | first %}
     {% assign title_url = paper.landing_url | default: paper_link.url %}
     <li class="publication-item" id="paper-{{ paper.citation_id | escape }}">
       <div class="publication-meta">
-        <a class="publication-badge{% if group.label == 'Preprints' %} is-preprint{% endif %}"
+        <a class="publication-badge{% if paper.badge == 'Preprint' %} is-preprint{% endif %}"
            href="#paper-{{ paper.citation_id | escape }}" title="Link to this publication"
            aria-label="{{ paper.badge | escape }} {{ paper.year }} — permalink to {{ paper.title | escape }}">{{ paper.badge | escape }} <time datetime="{{ paper.year }}">{{ paper.year }}</time></a>
+        <span class="permalink-feedback" role="status"></span>
       </div>
       <div class="publication-body">
         <h4 class="publication-title">
           {% if title_url and title_url != empty %}
-            <a href="{{ title_url | relative_url | escape }}"{% if paper.landing_url %} title="Read abstract"{% endif %}>{{ paper.title | escape }}</a>
+            <a href="{{ title_url | relative_url | escape }}"
+               title="{% if paper.badge == 'Preprint' %}Read abstract on arXiv{% else %}{{ paper.badge | escape }} {{ paper.year }} · {{ paper.venue | escape }}{% endif %}">{{ paper.title | escape }}</a>
           {% else %}
             {{ paper.title | escape }}
           {% endif %}
         </h4>
-        <div class="publication-authors">{{ paper.authors | markdownify }}</div>
+        {% assign authors = paper.authors | markdownify | strip | remove: '<p>' | remove: '</p>' %}
+        <div class="publication-authors"><span>{{ authors | replace: ', ', ',</span>&#32;<span>' }}</span></div>
         <div class="publication-links">
           {% for link in paper.links %}
-            {% assign resource_label = link.label %}
-            {% if link.url contains 'openreview.net/pdf?' or link.url contains 'arxiv.org/pdf/' %}
-              {% assign resource_label = link.label | append: ' (PDF)' %}
+            {% assign description = link.description %}
+            {% if description == nil and link.url contains 'arxiv.org/pdf/' %}
+              {% assign description = 'Read PDF on arXiv' %}
+            {% elsif description == nil and link.label == 'Paper' %}
+              {% assign description = 'Read PDF' %}
             {% endif %}
-            <a href="{{ link.url | relative_url | escape }}" aria-label="{{ resource_label | escape }} — {{ paper.title | escape }}"{% if resource_label != link.label %} title="{{ resource_label | escape }}"{% endif %}{% if link.preview %} data-poster-src="{{ link.preview | relative_url | escape }}"{% endif %}>{{ link.label | escape }}</a>
+            {% if link.label == 'Paper' %}
+              {% assign description = description | append: ' (opens in a new tab)' %}
+            {% endif %}
+            <a href="{{ link.url | relative_url | escape }}"
+               aria-label="{{ link.label | escape }}{% if description %} · {{ description | escape }}{% endif %} — {{ paper.title | escape }}"
+               {% if link.label == 'Paper' %}class="paper-link" target="_blank" rel="noopener"{% endif %}
+               {% if description %}title="{{ description | escape }}"{% endif %}
+               {% if link.preview %}data-poster-src="{{ link.preview | relative_url | escape }}"{% endif %}>{{ link.label | escape }}</a>
           {% endfor %}
           <a class="bibtex-download" href="data:text/plain;charset=utf-8,{{ paper.bibtex | url_encode | replace: '+', '%20' }}" download="{{ paper.citation_id | escape }}.bib" aria-label="Download .bib — BibTeX for {{ paper.title | escape }}">BibTeX</a>
           <button type="button" class="bibtex-toggle" aria-label="BibTeX — {{ paper.title | escape }}" aria-expanded="false" aria-controls="bib-{{ paper.citation_id }}" hidden>BibTeX</button>
@@ -48,6 +69,8 @@
       </div>
     </li>
     {% endfor %}
-  </ul>
+    </ul>
+  </div>
   {% endfor %}
+  </div>
 </section>

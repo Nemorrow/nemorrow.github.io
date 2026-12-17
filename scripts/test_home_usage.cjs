@@ -22,7 +22,13 @@ class Element {
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
   removeAttribute(name) { delete this.attributes[name]; }
+  toggleAttribute(name, on) {
+    if (on) this.setAttribute(name, '');
+    else this.removeAttribute(name);
+  }
+  getBoundingClientRect() { return { left: 48, top: 80, width: 20, height: 20, bottom: 100 }; }
   addEventListener(type, callback) { (this.listeners[type] ??= []).push(callback); }
   fire(type, event) { for (const callback of this.listeners[type] || []) callback(event); }
 }
@@ -43,19 +49,29 @@ function homepage({ embedded, cached, response, fail = false }) {
   };
   const storage = new Map(cached ? [[cacheKey, JSON.stringify(cached)]] : []);
   const writes = [];
-  const document = {
+  const document = Object.assign(new Element(), {
     documentElement: new Element(),
     body: new Element(),
     hidden: false,
     getElementById: id => elements[id] || null,
     querySelector: () => section,
     querySelectorAll: () => [],
-    createElement: () => new Element(),
-    addEventListener() {}
-  };
+    createElement: tag => {
+      const el = new Element();
+      if (tag === 'button') {
+        el.closest = selector => selector === '.usage-day' ? el : null;
+        el.focus = () => {
+          document.activeElement = el;
+          section.fire('focusin', { type: 'focusin', target: el });
+        };
+      }
+      return el;
+    }
+  });
   vm.runInNewContext(source, {
     document,
     window: { addEventListener() {} },
+    innerWidth: 1024,
     localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => { storage.set(key, value); writes.push(key); }
@@ -71,7 +87,7 @@ function homepage({ embedded, cached, response, fail = false }) {
     setInterval() {}
   });
   return {
-    section, detail, calendar, writes,
+    document, section, detail, calendar, writes,
     total: () => stats.children[0].children[1].textContent,
     cache: () => JSON.parse(storage.get(cacheKey)),
     settle: () => new Promise(resolve => setImmediate(resolve))
@@ -147,6 +163,45 @@ test('the month axis includes the newest month when the range ends in its first 
   assert.equal(last.tabIndex, 0);
   assert.equal(grid.children.filter(button => button.tabIndex === 0).length, 1);
   assert.equal(grid.children.at(-2).attributes['aria-label'], 'Dec 31 — 0');
+});
+
+test('the heatmap highlights only the day described by the tooltip', () => {
+  const embedded = usage('2026-10-11T00:00:00Z', 50_000_000);
+  const { section, calendar } = homepage({ embedded, fail: true });
+  const grid = calendar.children[1];
+  const cells = grid.children;
+  const active = () => cells.filter(cell => cell.getAttribute('data-inspected') !== null);
+  const first = cells[7], second = cells[8], last = cells.at(-1);
+  section.fire('pointerover', { type: 'pointerover', target: first, pointerType: 'mouse' });
+  assert.deepEqual(active(), [first]);
+  section.fire('focusin', { type: 'focusin', target: second });
+  assert.deepEqual(active(), [second]);
+  section.fire('click', { type: 'click', target: last });
+  assert.deepEqual(active(), [last]);
+  assert.ok(cells.every(cell => cell.getAttribute('data-in-week') === null));
+  section.fire('focusout', { target: last });
+  assert.deepEqual(active(), []);
+});
+
+test('a refresh keeps the focused date and respects a dismissed tooltip', async () => {
+  for (const dismissed of [false, true]) {
+    const page = homepage({
+      embedded: usage('2026-10-11T00:00:00Z', 10_000_000),
+      response: usage('2026-10-11T01:00:00Z', 15_000_000)
+    });
+    const before = page.calendar.children[1].children.at(-1);
+    before.focus();
+    if (dismissed) page.document.fire('keydown', { key: 'Escape' });
+    await page.settle();
+    const after = page.calendar.children[1].children.at(-1);
+    assert.notEqual(after, before);
+    assert.equal(page.document.activeElement, after);
+    assert.equal(after.dataset.date, before.dataset.date);
+    assert.equal(after.getAttribute('data-inspected') === null, dismissed);
+    const tip = page.document.body.children[0];
+    assert.equal(tip.hidden, dismissed);
+    if (!dismissed) assert.equal(tip.textContent, 'Oct 10 — 15.0M');
+  }
 });
 
 test('heatmap arrows follow visible cells and leave browser shortcuts available', () => {

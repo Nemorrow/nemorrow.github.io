@@ -21,7 +21,7 @@ layout: compress
     {% if page.page_class == 'quiet-home-page' %}
     <a class="home-skip" href="#publications">Skip to publications</a>
     <div class="home-toolbar">
-      <a class="home-name" href="{{ '/' | relative_url }}" lang="zh-CN" aria-label="{{ site.author.name_zh }}">
+      <a id="top" class="home-name" href="{{ '/' | relative_url }}" lang="zh-CN" aria-label="{{ site.author.name_zh }}">
         <svg class="home-name-calligraphy" viewBox="0 0 336 139" width="84" height="35" aria-hidden="true" focusable="false">
           <defs><mask id="home-name-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="336" height="139" style="mask-type:alpha"><image href="{{ '/assets/images/shiye-signature.png' | relative_url }}" width="336" height="139"/></mask></defs>
           <rect width="336" height="139" fill="currentColor" mask="url(#home-name-ink)"/>

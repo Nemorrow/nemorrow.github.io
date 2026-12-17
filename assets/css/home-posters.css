@@ -83,7 +83,7 @@ html[data-theme="dark"] .poster-viewer::backdrop {
   justify-content: center;
   touch-action: pan-y pinch-zoom;
 }
-.poster-stage.is-zoomed { touch-action: auto; }
+.poster-stage.is-zoomed, .poster-stage.is-enlarged { touch-action: auto; }
 .poster-track {
   position: absolute;
   inset: 0;
@@ -91,11 +91,25 @@ html[data-theme="dark"] .poster-viewer::backdrop {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
-.poster-stage.is-paging { overflow: clip; }
+.poster-stage.is-paging, .poster-stage.is-scaling { overflow: clip; }
 .poster-stage.is-paging .poster-track { will-change: transform; }
+.poster-stage.is-enlarged .poster-track {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--viewer-line) transparent;
+}
+.poster-stage.is-enlarged .poster-sheet {
+  width: var(--poster-width);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+}
 @media (hover: hover) and (pointer: fine) {
-  .poster-sheet { cursor: grab; }
-  .poster-stage.is-paging .poster-sheet { cursor: grabbing; }
+  .poster-sheet { cursor: zoom-in; }
+  .poster-stage.is-enlarged .poster-sheet { cursor: grab; }
+  .poster-stage:is(.is-paging, .is-panning) .poster-sheet { cursor: grabbing; }
 }
 .poster-loading { display: none; }
 .poster-stage[aria-busy="true"]:not(:has(.poster-sheet)) .poster-loading {
@@ -148,6 +162,11 @@ html[data-theme="dark"] .poster-viewer::backdrop {
   border: 1px solid var(--viewer-line);
   border-radius: 50%;
   line-height: 1;
+}
+.poster-viewer .poster-zoom { margin-inline-start: auto; }
+.poster-zoom[aria-pressed="true"] .poster-plus { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .poster-viewer .poster-zoom[aria-pressed="false"] { display: none; }
 }
 .quiet-home-page dialog.poster-viewer a.poster-original {
   gap: 8px;

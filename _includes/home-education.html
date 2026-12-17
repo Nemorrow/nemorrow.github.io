@@ -1,6 +1,6 @@
-<details class="home-education" id="profile-education" open>
+<details class="home-education" id="profile-education">
   <summary><h2 id="education-heading">Education</h2></summary>
-  <ol>
+  <ol role="list">
     {% for item in site.data.education %}
     <li>
       <div class="education-degree"><h3>{{ item.degree }}</h3><time datetime="{{ item.year }}">{{ item.year }}</time></div>

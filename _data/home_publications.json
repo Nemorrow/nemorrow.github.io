@@ -1,10 +1,10 @@
 [
   {
-    "label": "Published",
+    "label": "LLM Post-training",
     "papers": [
       {
         "title": "Stabilizing Off-policy LLM Optimization with Prefix Importance Ratio",
-        "landing_url": "https://arxiv.org/abs/2601.22718",
+        "landing_url": "https://neurips.cc/virtual/2026/poster/149900",
         "authors": "**Shiye Lei**, Zhihao Cheng, and Dacheng Tao",
         "venue": "Advances in Neural Information Processing Systems",
         "badge": "NeurIPS",
@@ -12,7 +12,8 @@
         "links": [
           {
             "label": "Paper",
-            "url": "https://openreview.net/pdf?id=mN7OOSKVlg"
+            "url": "https://openreview.net/pdf?id=mN7OOSKVlg",
+            "description": "Read PDF on OpenReview"
           },
           {
             "label": "Poster",
@@ -38,7 +39,8 @@
         "links": [
           {
             "label": "Paper",
-            "url": "https://openreview.net/pdf?id=luykjYIvEs"
+            "url": "https://openreview.net/pdf?id=luykjYIvEs",
+            "description": "Read PDF on OpenReview"
           }
         ],
         "citation_id": "song2026eapo",
@@ -52,8 +54,34 @@
         "citation_note": "The PMLR proceedings confirm the authors, title, conference, year, volume and page range."
       },
       {
+        "title": "Revisiting LLM Reasoning via Information Bottleneck",
+        "landing_url": "https://arxiv.org/abs/2507.18391",
+        "authors": "**Shiye Lei**, Zhihao Cheng, Kai Jia, and Dacheng Tao",
+        "venue": "arXiv preprint",
+        "badge": "Preprint",
+        "year": "2025",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "https://arxiv.org/pdf/2507.18391"
+          }
+        ],
+        "citation_id": "lei2025revisiting",
+        "bibtex": "@misc{lei2025revisiting,\n  title = {{Revisiting LLM Reasoning via Information Bottleneck}},\n  author = {Lei, Shiye and Cheng, Zhihao and Jia, Kai and Tao, Dacheng},\n  year = {2025},\n  eprint = {2507.18391},\n  archivePrefix = {arXiv},\n  doi = {10.48550/arXiv.2507.18391},\n  url = {https://arxiv.org/abs/2507.18391}\n}",
+        "citation_sources": [
+          "https://arxiv.org/abs/2507.18391"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "arXiv official title, author order and original submission year. No journal/conference volume or pages asserted."
+      }
+    ]
+  },
+  {
+    "label": "Dataset Synthesis & Distillation",
+    "papers": [
+      {
         "title": "Offline Behavioral Data Selection",
-        "landing_url": "https://arxiv.org/abs/2512.18246",
+        "landing_url": "https://doi.org/10.1145/3770854.3780320",
         "authors": "**Shiye Lei**, Zhihao Cheng, and Dacheng Tao",
         "venue": "Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1",
         "badge": "KDD",
@@ -61,7 +89,7 @@
         "links": [
           {
             "label": "Paper",
-            "url": "https://dl.acm.org/doi/abs/10.1145/3770854.3780320"
+            "url": "https://arxiv.org/pdf/2512.18246"
           },
           {
             "label": "Code",
@@ -91,7 +119,7 @@
         "links": [
           {
             "label": "Paper",
-            "url": "https://link.springer.com/article/10.1007/s11263-025-02436-0"
+            "url": "https://arxiv.org/pdf/2307.08526"
           },
           {
             "label": "Code",
@@ -105,180 +133,8 @@
           "https://api.crossref.org/works/10.1007/s11263-025-02436-0"
         ],
         "citation_checked_on": "2026-10-10",
-        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available."
-      },
-      {
-        "title": "Attentive Learning Facilitates Generalization of Neural Networks",
-        "authors": "**Shiye Lei**, Fengxiang He, Haowen Chen, and Dacheng Tao",
-        "venue": "IEEE Transactions on Neural Networks and Learning Systems",
-        "badge": "TNNLS",
-        "year": "2025",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://doi.org/10.1109/TNNLS.2024.3356310"
-          },
-          {
-            "label": "Code",
-            "url": "https://github.com/LeavesLei/attentive_learning"
-          }
-        ],
-        "citation_id": "lei2025attentive",
-        "bibtex": "@article{lei2025attentive,\n  title = {{Attentive Learning Facilitates Generalization of Neural Networks}},\n  author = {Lei, Shiye and He, Fengxiang and Chen, Haowen and Tao, Dacheng},\n  year = {2025},\n  journal = {IEEE Transactions on Neural Networks and Learning Systems},\n  volume = {36},\n  number = {2},\n  pages = {3329--3342},\n  doi = {10.1109/tnnls.2024.3356310},\n  url = {https://doi.org/10.1109/tnnls.2024.3356310}\n}",
-        "citation_sources": [
-          "https://ieeexplore.ieee.org/document/10423835/",
-          "https://api.crossref.org/works/10.1109/tnnls.2024.3356310"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available."
-      },
-      {
-        "title": "Understanding Deep Learning via Decision Boundary",
-        "authors": "**Shiye Lei**, Fengxiang He, Yancheng Yuan, and Dacheng Tao",
-        "venue": "IEEE Transactions on Neural Networks and Learning Systems",
-        "badge": "TNNLS",
-        "year": "2025",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://doi.org/10.1109/TNNLS.2023.3326654"
-          }
-        ],
-        "citation_id": "lei2025understanding",
-        "bibtex": "@article{lei2025understanding,\n  title = {{Understanding Deep Learning via Decision Boundary}},\n  author = {Lei, Shiye and He, Fengxiang and Yuan, Yancheng and Tao, Dacheng},\n  year = {2025},\n  journal = {IEEE Transactions on Neural Networks and Learning Systems},\n  volume = {36},\n  number = {1},\n  pages = {1533--1544},\n  doi = {10.1109/tnnls.2023.3326654},\n  url = {https://doi.org/10.1109/tnnls.2023.3326654}\n}",
-        "citation_sources": [
-          "https://ieeexplore.ieee.org/document/10306309/",
-          "https://api.crossref.org/works/10.1109/tnnls.2023.3326654"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available."
-      },
-      {
-        "title": "Offline Behavior Distillation",
-        "landing_url": "https://neurips.cc/virtual/2024/poster/96389",
-        "authors": "**Shiye Lei**, Sen Zhang, and Dacheng Tao",
-        "venue": "Advances in Neural Information Processing Systems",
-        "badge": "NeurIPS",
-        "year": "2024",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://openreview.net/pdf?id=89fSR2gpxp"
-          },
-          {
-            "label": "Code",
-            "url": "https://github.com/LeavesLei/OBD"
-          },
-          {
-            "label": "Poster",
-            "url": "../images/obd_poster.png",
-            "preview": "/assets/images/posters/lei2024offline.webp"
-          }
-        ],
-        "citation_id": "lei2024offline",
-        "bibtex": "@inproceedings{lei2024offline,\n author = {Lei, Shiye and Zhang, Sen and Tao, Dacheng},\n booktitle = {Advances in Neural Information Processing Systems},\n doi = {10.52202/079017-3654},\n editor = {A. Globerson and L. Mackey and D. Belgrave and A. Fan and U. Paquet and J. Tomczak and C. Zhang},\n pages = {115098--115118},\n publisher = {Curran Associates, Inc.},\n title = {Offline Behavior Distillation},\n url = {https://proceedings.neurips.cc/paper_files/paper/2024/file/d0724f5d6108517c3eab35f77f156967-Paper-Conference.pdf},\n volume = {37},\n year = {2024}\n}",
-        "citation_sources": [
-          "https://proceedings.neurips.cc/paper_files/paper/26768-/bibtex"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "Official proceedings BibTeX export, with the local citation key retained."
-      },
-      {
-        "title": "A Comprehensive Survey of Dataset Distillation",
-        "authors": "**Shiye Lei** and Dacheng Tao",
-        "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
-        "badge": "TPAMI",
-        "year": "2024",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://doi.org/10.1109/TPAMI.2023.3322540"
-          }
-        ],
-        "citation_id": "lei2024a",
-        "bibtex": "@article{lei2024a,\n  title = {{A Comprehensive Survey of Dataset Distillation}},\n  author = {Lei, Shiye and Tao, Dacheng},\n  year = {2024},\n  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},\n  volume = {46},\n  number = {1},\n  pages = {17--32},\n  doi = {10.1109/tpami.2023.3322540},\n  url = {https://doi.org/10.1109/tpami.2023.3322540}\n}",
-        "citation_sources": [
-          "https://ieeexplore.ieee.org/document/10273632/",
-          "https://api.crossref.org/works/10.1109/tpami.2023.3322540"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available."
-      },
-      {
-        "title": "Spectral complexity-scaled generalisation bound of complex-valued neural networks",
-        "authors": "Haowen Chen, Fengxiang He, **Shiye Lei**, and Dacheng Tao",
-        "venue": "Artificial Intelligence",
-        "badge": "AIJ",
-        "year": "2023",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://doi.org/10.1016/j.artint.2023.103951"
-          },
-          {
-            "label": "Code",
-            "url": "https://github.com/LeavesLei/cvnn_generalization"
-          }
-        ],
-        "citation_id": "chen2023spectral",
-        "bibtex": "@article{chen2023spectral,\n  title = {{Spectral complexity-scaled generalisation bound of complex-valued neural networks}},\n  author = {Chen, Haowen and He, Fengxiang and Lei, Shiye and Tao, Dacheng},\n  year = {2023},\n  journal = {Artificial Intelligence},\n  volume = {322},\n  pages = {103951},\n  doi = {10.1016/j.artint.2023.103951},\n  url = {https://doi.org/10.1016/j.artint.2023.103951}\n}",
-        "citation_sources": [
-          "https://linkinghub.elsevier.com/retrieve/pii/S0004370223000978",
-          "https://api.crossref.org/works/10.1016/j.artint.2023.103951"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available. 103951 is an article number, not a page range."
-      }
-    ]
-  },
-  {
-    "label": "Preprints",
-    "papers": [
-      {
-        "title": "Revisiting LLM Reasoning via Information Bottleneck",
-        "landing_url": "https://arxiv.org/abs/2507.18391",
-        "authors": "**Shiye Lei**, Zhihao Cheng, Kai Jia, and Dacheng Tao",
-        "venue": "arXiv preprint",
-        "badge": "Preprint",
-        "year": "2025",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://arxiv.org/pdf/2507.18391"
-          }
-        ],
-        "citation_id": "lei2025revisiting",
-        "bibtex": "@misc{lei2025revisiting,\n  title = {{Revisiting LLM Reasoning via Information Bottleneck}},\n  author = {Lei, Shiye and Cheng, Zhihao and Jia, Kai and Tao, Dacheng},\n  year = {2025},\n  eprint = {2507.18391},\n  archivePrefix = {arXiv},\n  doi = {10.48550/arXiv.2507.18391},\n  url = {https://arxiv.org/abs/2507.18391}\n}",
-        "citation_sources": [
-          "https://arxiv.org/abs/2507.18391"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "arXiv official title, author order and original submission year. No journal/conference volume or pages asserted."
-      },
-      {
-        "title": "EarthSynth: Generating Informative Earth Observation with Diffusion Models",
-        "landing_url": "https://arxiv.org/abs/2505.12108",
-        "authors": "Jiancheng Pan\\*, **Shiye Lei\\***, Yuqian Fu, Jiahao Li, Yanxing Liu, Yuze Sun, Xiao He, Long Peng, Xiaomeng Huang, and Bo Zhao",
-        "venue": "arXiv preprint",
-        "badge": "Preprint",
-        "year": "2025",
-        "links": [
-          {
-            "label": "Paper",
-            "url": "https://arxiv.org/pdf/2505.12108"
-          },
-          {
-            "label": "Code",
-            "url": "https://github.com/jaychempan/EarthSynth"
-          }
-        ],
-        "citation_id": "pan2025earthsynth",
-        "bibtex": "@misc{pan2025earthsynth,\n  title = {{EarthSynth: Generating Informative Earth Observation with Diffusion Models}},\n  author = {Pan, Jiancheng and Lei, Shiye and Fu, Yuqian and Li, Jiahao and Liu, Yanxing and Sun, Yuze and He, Xiao and Peng, Long and Huang, Xiaomeng and Zhao, Bo},\n  year = {2025},\n  eprint = {2505.12108},\n  archivePrefix = {arXiv},\n  doi = {10.48550/arXiv.2505.12108},\n  url = {https://arxiv.org/abs/2505.12108}\n}",
-        "citation_sources": [
-          "https://arxiv.org/abs/2505.12108"
-        ],
-        "citation_checked_on": "2026-10-10",
-        "citation_note": "arXiv official title, author order and original submission year. No journal/conference volume or pages asserted."
+        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available.",
+        "landing_url": "https://doi.org/10.1007/s11263-025-02436-0"
       },
       {
         "title": "State Diversity Matters in Offline Behavior Distillation",
@@ -300,6 +156,170 @@
         ],
         "citation_checked_on": "2026-10-10",
         "citation_note": "arXiv official title, author order and original submission year. No journal/conference volume or pages asserted."
+      },
+      {
+        "title": "EarthSynth: Generating Informative Earth Observation with Diffusion Models",
+        "landing_url": "https://arxiv.org/abs/2505.12108",
+        "authors": "Jiancheng Pan\\*, **Shiye Lei\\***, Yuqian Fu, Jiahao Li, Yanxing Liu, Yuze Sun, Xiao He, Long Peng, Xiaomeng Huang, and Bo Zhao",
+        "venue": "arXiv preprint",
+        "badge": "Preprint",
+        "year": "2025",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "https://arxiv.org/pdf/2505.12108",
+            "description": "arXiv PDF, 49.6 MB"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/jaychempan/EarthSynth"
+          },
+          {
+            "label": "Project",
+            "url": "https://jianchengpan.space/projects/EarthSynth/"
+          }
+        ],
+        "citation_id": "pan2025earthsynth",
+        "bibtex": "@misc{pan2025earthsynth,\n  title = {{EarthSynth: Generating Informative Earth Observation with Diffusion Models}},\n  author = {Pan, Jiancheng and Lei, Shiye and Fu, Yuqian and Li, Jiahao and Liu, Yanxing and Sun, Yuze and He, Xiao and Peng, Long and Huang, Xiaomeng and Zhao, Bo},\n  year = {2025},\n  eprint = {2505.12108},\n  archivePrefix = {arXiv},\n  doi = {10.48550/arXiv.2505.12108},\n  url = {https://arxiv.org/abs/2505.12108}\n}",
+        "citation_sources": [
+          "https://arxiv.org/abs/2505.12108"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "arXiv official title, author order and original submission year. No journal/conference volume or pages asserted."
+      },
+      {
+        "title": "Offline Behavior Distillation",
+        "landing_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/d0724f5d6108517c3eab35f77f156967-Abstract-Conference.html",
+        "authors": "**Shiye Lei**, Sen Zhang, and Dacheng Tao",
+        "venue": "Advances in Neural Information Processing Systems",
+        "badge": "NeurIPS",
+        "year": "2024",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/d0724f5d6108517c3eab35f77f156967-Paper-Conference.pdf",
+            "description": "NeurIPS proceedings PDF"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/LeavesLei/OBD"
+          },
+          {
+            "label": "Poster",
+            "url": "/images/obd_poster.png",
+            "preview": "/assets/images/posters/lei2024offline.webp"
+          }
+        ],
+        "citation_id": "lei2024offline",
+        "bibtex": "@inproceedings{lei2024offline,\n author = {Lei, Shiye and Zhang, Sen and Tao, Dacheng},\n booktitle = {Advances in Neural Information Processing Systems},\n doi = {10.52202/079017-3654},\n editor = {A. Globerson and L. Mackey and D. Belgrave and A. Fan and U. Paquet and J. Tomczak and C. Zhang},\n pages = {115098--115118},\n publisher = {Curran Associates, Inc.},\n title = {Offline Behavior Distillation},\n url = {https://proceedings.neurips.cc/paper_files/paper/2024/file/d0724f5d6108517c3eab35f77f156967-Paper-Conference.pdf},\n volume = {37},\n year = {2024}\n}",
+        "citation_sources": [
+          "https://proceedings.neurips.cc/paper_files/paper/26768-/bibtex"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "Official proceedings BibTeX export, with the local citation key retained."
+      },
+      {
+        "title": "A Comprehensive Survey of Dataset Distillation",
+        "authors": "**Shiye Lei** and Dacheng Tao",
+        "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+        "badge": "TPAMI",
+        "year": "2024",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "https://arxiv.org/pdf/2301.05603"
+          }
+        ],
+        "citation_id": "lei2024a",
+        "bibtex": "@article{lei2024a,\n  title = {{A Comprehensive Survey of Dataset Distillation}},\n  author = {Lei, Shiye and Tao, Dacheng},\n  year = {2024},\n  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},\n  volume = {46},\n  number = {1},\n  pages = {17--32},\n  doi = {10.1109/tpami.2023.3322540},\n  url = {https://doi.org/10.1109/tpami.2023.3322540}\n}",
+        "citation_sources": [
+          "https://ieeexplore.ieee.org/document/10273632/",
+          "https://api.crossref.org/works/10.1109/tpami.2023.3322540"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available.",
+        "landing_url": "https://doi.org/10.1109/TPAMI.2023.3322540"
+      }
+    ]
+  },
+  {
+    "label": "Generalization & Interpretability",
+    "papers": [
+      {
+        "title": "Attentive Learning Facilitates Generalization of Neural Networks",
+        "authors": "**Shiye Lei**, Fengxiang He, Haowen Chen, and Dacheng Tao",
+        "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+        "badge": "TNNLS",
+        "year": "2025",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "/files/lei2024attentive.pdf",
+            "description": "Author manuscript (PDF)"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/LeavesLei/attentive_learning"
+          }
+        ],
+        "citation_id": "lei2025attentive",
+        "bibtex": "@article{lei2025attentive,\n  title = {{Attentive Learning Facilitates Generalization of Neural Networks}},\n  author = {Lei, Shiye and He, Fengxiang and Chen, Haowen and Tao, Dacheng},\n  year = {2025},\n  journal = {IEEE Transactions on Neural Networks and Learning Systems},\n  volume = {36},\n  number = {2},\n  pages = {3329--3342},\n  doi = {10.1109/tnnls.2024.3356310},\n  url = {https://doi.org/10.1109/tnnls.2024.3356310}\n}",
+        "citation_sources": [
+          "https://ieeexplore.ieee.org/document/10423835/",
+          "https://api.crossref.org/works/10.1109/tnnls.2024.3356310"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available.",
+        "landing_url": "https://doi.org/10.1109/TNNLS.2024.3356310"
+      },
+      {
+        "title": "Understanding Deep Learning via Decision Boundary",
+        "authors": "**Shiye Lei**, Fengxiang He, Yancheng Yuan, and Dacheng Tao",
+        "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+        "badge": "TNNLS",
+        "year": "2025",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "https://arxiv.org/pdf/2206.01515"
+          }
+        ],
+        "citation_id": "lei2025understanding",
+        "bibtex": "@article{lei2025understanding,\n  title = {{Understanding Deep Learning via Decision Boundary}},\n  author = {Lei, Shiye and He, Fengxiang and Yuan, Yancheng and Tao, Dacheng},\n  year = {2025},\n  journal = {IEEE Transactions on Neural Networks and Learning Systems},\n  volume = {36},\n  number = {1},\n  pages = {1533--1544},\n  doi = {10.1109/tnnls.2023.3326654},\n  url = {https://doi.org/10.1109/tnnls.2023.3326654}\n}",
+        "citation_sources": [
+          "https://ieeexplore.ieee.org/document/10306309/",
+          "https://api.crossref.org/works/10.1109/tnnls.2023.3326654"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available.",
+        "landing_url": "https://doi.org/10.1109/TNNLS.2023.3326654"
+      },
+      {
+        "title": "Spectral complexity-scaled generalisation bound of complex-valued neural networks",
+        "authors": "Haowen Chen, Fengxiang He, **Shiye Lei**, and Dacheng Tao",
+        "venue": "Artificial Intelligence",
+        "badge": "AIJ",
+        "year": "2023",
+        "links": [
+          {
+            "label": "Paper",
+            "url": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/ca546fa3-6a69-447f-98d3-806f7c20587c/content#page=2",
+            "description": "Published PDF via ETH Zürich"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/LeavesLei/cvnn_generalization"
+          }
+        ],
+        "citation_id": "chen2023spectral",
+        "bibtex": "@article{chen2023spectral,\n  title = {{Spectral complexity-scaled generalisation bound of complex-valued neural networks}},\n  author = {Chen, Haowen and He, Fengxiang and Lei, Shiye and Tao, Dacheng},\n  year = {2023},\n  journal = {Artificial Intelligence},\n  volume = {322},\n  pages = {103951},\n  doi = {10.1016/j.artint.2023.103951},\n  url = {https://doi.org/10.1016/j.artint.2023.103951}\n}",
+        "citation_sources": [
+          "https://linkinghub.elsevier.com/retrieve/pii/S0004370223000978",
+          "https://api.crossref.org/works/10.1016/j.artint.2023.103951"
+        ],
+        "citation_checked_on": "2026-10-10",
+        "citation_note": "Publisher-deposited Crossref metadata; year follows the assigned journal issue where available. 103951 is an article number, not a page range.",
+        "landing_url": "https://doi.org/10.1016/j.artint.2023.103951"
       },
       {
         "title": "Spatial-Temporal-Fusion BNN: Variational Bayesian Feature Layer",
@@ -333,6 +353,10 @@
           {
             "label": "Paper",
             "url": "https://arxiv.org/pdf/2101.05490"
+          },
+          {
+            "label": "Code",
+            "url": "https://github.com/LeavesLei/activation-code"
           }
         ],
         "citation_id": "he2021neural",

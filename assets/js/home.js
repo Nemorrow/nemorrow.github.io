@@ -115,9 +115,126 @@
     copy.after(download);
   });
 
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    const canonical = document.querySelector('link[rel="canonical"]')?.href;
+    document.querySelectorAll('.publication-badge').forEach(badge => {
+      const feedback = badge.parentElement.querySelector('.permalink-feedback');
+      const title = badge.closest('.publication-item').querySelector('.publication-title');
+      const link = new URL(badge.hash, canonical || badge.href);
+      badge.title = 'Copy link to this paper';
+      badge.setAttribute('aria-label', badge.textContent.trim() + ' — copy link to ' + title.textContent.trim());
+      let clearFeedback;
+      badge.addEventListener('click', async event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        try {
+          await navigator.clipboard.writeText(link.href);
+          feedback.textContent = 'Link copied';
+        } catch (_) {
+          location.hash = badge.hash;
+          feedback.textContent = 'Copy URL from address bar';
+        }
+        clearTimeout(clearFeedback);
+        clearFeedback = setTimeout(() => { feedback.textContent = ''; }, 2000);
+      });
+    });
+  }
+
+  const view = document.getElementById('publication-view');
+  if (view) {
+    const container = document.getElementById('publication-groups');
+    const topics = Array.from(container.querySelectorAll('.publication-group'), wrapper => {
+      const heading = wrapper.querySelector('h3');
+      const list = wrapper.querySelector('.publication-list');
+      return { wrapper, heading, list, papers: [...list.children] };
+    });
+    const years = new Map();
+    for (const topic of topics) {
+      for (const paper of topic.papers) {
+        const year = paper.querySelector('time').dateTime;
+        if (!years.has(year)) {
+          const wrapper = topic.wrapper.cloneNode(false);
+          const bar = topic.heading.parentElement.cloneNode(false);
+          const heading = topic.heading.cloneNode(false);
+          heading.id = 'year-' + year;
+          heading.textContent = year;
+          const list = topic.list.cloneNode(false);
+          list.setAttribute('aria-labelledby', heading.id);
+          bar.append(heading);
+          wrapper.append(bar, list);
+          years.set(year, { wrapper, heading, list, papers: [] });
+        }
+        years.get(year).papers.push(paper);
+      }
+    }
+    const byYear = [...years.values()].sort((a, b) => Number(b.heading.textContent) - Number(a.heading.textContent));
+    // Within each year, list published work first and preserve topic order within each set.
+    const isPreprint = paper => paper.querySelector('.is-preprint') !== null;
+    for (const { papers } of byYear) papers.sort((a, b) => isPreprint(a) - isPreprint(b));
+    const buttons = view.querySelectorAll('button');
+    let currentGroup = 'topic';
+    function showGroup(group, animate = false) {
+      if (currentGroup === group) return;
+      currentGroup = group;
+      const groups = group === 'year' ? byYear : topics;
+      const fragment = document.createDocumentFragment();
+      // Move the original rows so open citations and poster controls keep their state.
+      for (const { wrapper, list, papers } of groups) {
+        list.replaceChildren(...papers);
+        fragment.append(wrapper);
+      }
+      container.replaceChildren(fragment);
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option.dataset.group === group));
+      if (animate && container.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        container.animate([
+          { opacity: .78, transform: 'translateY(5px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 200, easing: 'cubic-bezier(.2,.72,.24,1)' });
+      }
+    }
+    // Explicit anchors take precedence over the reader's view saved on this history entry.
+    const anchors = new Map();
+    for (const { heading } of topics) anchors.set('#' + heading.id, 'topic');
+    for (const { heading } of byYear) anchors.set('#' + heading.id, 'year');
+    function restoreGroup() {
+      const anchor = anchors.get(location.hash);
+      const saved = history.state?.publicationGroup;
+      const next = anchor || (saved === 'year' || saved === 'topic' ? saved : currentGroup);
+      if (next === currentGroup) return;
+      showGroup(next);
+      // A year link can arrive before its target exists in the document.
+      if (anchor) document.getElementById(location.hash.slice(1)).scrollIntoView?.({ behavior: 'instant' });
+    }
+    restoreGroup();
+    window.addEventListener('popstate', restoreGroup);
+    window.addEventListener('hashchange', restoreGroup);
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        const group = button.dataset.group;
+        showGroup(group, true);
+        try {
+          const url = anchors.has(location.hash) ? '#publications' : location.href;
+          history.replaceState({ ...history.state, publicationGroup: group }, '', url);
+        } catch (_) { /* Grouping still works if the browser limits history updates. */ }
+      });
+    }
+    view.hidden = false;
+  }
+
   const section = document.querySelector('[data-usage-url]');
   if (!section) return;
   const detail = document.getElementById('usage-detail');
+  const calendar = document.getElementById('usage-calendar');
+  // Observing the endpoints also handles rotation and RTL scroll positions.
+  const edges = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const { target, intersectionRatio } of entries) {
+      if (!calendar.contains(target)) continue;
+      const side = target.matches(':first-child') ? 'data-earlier' : 'data-later';
+      section.toggleAttribute(side, intersectionRatio < .99);
+    }
+  }, { root: calendar.parentElement, threshold: .99 });
+
   const tip = document.createElement('div');
   tip.id = 'usage-tooltip'; tip.className = 'usage-tooltip'; tip.hidden = true;
   tip.setAttribute('role', 'tooltip'); document.body.append(tip);
@@ -241,10 +358,11 @@
     const activityLevel = createActivityScale(data.days
       .filter(day => day.date >= firstVisibleDay).map(day => day.tokens));
     const focusedDate = document.activeElement?.dataset.date;
+    const keepTip = focusedDate && document.activeElement === tipAnchor;
     hideTip();
     const stats = document.getElementById('usage-stats');
     stats.replaceChildren();
-    const totals = [[compact.format(total), 'Total tokens'], [compact.format(total / days.size), 'Avg tokens / day']];
+    const totals = [[compact.format(total), 'All-time tokens'], [compact.format(total / days.size), 'Avg tokens / day']];
     for (const [number, label] of totals) {
       const item = document.createElement('div');
       const value = document.createElement('strong');
@@ -256,7 +374,6 @@
     }
     stats.hidden = false;
 
-    const calendar = document.getElementById('usage-calendar');
     const weeks = Math.floor((end - start) / weekInMilliseconds) + 1;
     const grid = document.createElement('div');
     grid.className = 'usage-grid';
@@ -304,7 +421,16 @@
     tabStop.tabIndex = 0;
     calendar.style.setProperty('--weeks', weeks);
     calendar.replaceChildren(monthAxis(start, end, weeks), grid);
-    if (focusedDate) tabStop.focus({ preventScroll: true });
+    if (edges) {
+      edges.disconnect();
+      edges.observe(buttons[0]);
+      edges.observe(buttons[buttons.length - 1]);
+    }
+    if (focusedDate) {
+      // Restoring focus dispatches focusin. Respect a previous Escape or scroll dismissal.
+      tabStop.focus({ preventScroll: true });
+      if (!keepTip || tabStop.dataset.date !== focusedDate) hideTip();
+    }
     detail.textContent = '';
     section.dataset.state = 'ready';
   }
