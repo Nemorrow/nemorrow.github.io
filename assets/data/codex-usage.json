@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-18T04:00:11.168684Z",
+  "syncedAt": "2026-12-19T04:00:11.597242Z",
   "source": {
     "method": "account/usage/read",
     "scope": "account-wide",
@@ -11,15 +11,15 @@
   },
   "coverage": {
     "firstDate": "2026-04-08",
-    "lastDate": "2026-12-17",
-    "reportedDays": 219,
+    "lastDate": "2026-12-18",
+    "reportedDays": 220,
     "unreportedDaysInRange": 35
   },
   "summary": {
-    "reportedTokens": 42275425341,
-    "lifetimeTokens": 42275425341,
+    "reportedTokens": 43891365540,
+    "lifetimeTokens": 43891365540,
     "dailySumMatchesLifetime": true,
-    "peakReportedDailyTokens": 1337352065
+    "peakReportedDailyTokens": 1592144191
   },
   "days": [
     {
@@ -896,7 +896,11 @@
     },
     {
       "date": "2026-12-17",
-      "tokens": 381058838
+      "tokens": 404854846
+    },
+    {
+      "date": "2026-12-18",
+      "tokens": 1592144191
     }
   ]
 }
