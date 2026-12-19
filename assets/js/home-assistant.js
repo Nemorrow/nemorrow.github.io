@@ -31,7 +31,7 @@ function titled(node, label) {
   node.setAttribute('aria-label', label);
 }
 
-async function streamReply(endpoint, request, signal, update) {
+async function streamReply(endpoint, request, signal, update, activity) {
   const response = await fetch(endpoint, {
     method:'POST', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
     headers:{'Content-Type':'application/json'}, body:JSON.stringify(request), signal
@@ -45,7 +45,7 @@ async function streamReply(endpoint, request, signal, update) {
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let pending = '', text = '', sources=[], paperFocus=[];
+  let pending = '', text = '', links=[], paperFocus=[];
   try {
     for (;;) {
       const chunk = await reader.read();
@@ -56,10 +56,11 @@ async function streamReply(endpoint, request, signal, update) {
       for (const line of lines) {
         if (!line.startsWith('data:')) continue;
         const payload = line.slice(5).trim();
-        if (payload === '[DONE]' && text.trim()) return {text:text.trim(), sources, paperFocus};
+        if (payload === '[DONE]' && text.trim()) return {text:text.trim(),links,paperFocus};
         if (!payload) continue;
         const event = JSON.parse(payload);
-        if (Array.isArray(event.sources)) sources=event.sources;
+        if (typeof event.web === 'string') activity(event.web);
+        if (Array.isArray(event.links)) links=event.links;
         if (Array.isArray(event.paperFocus)) paperFocus=event.paperFocus;
         const part = event.choices?.[0]?.delta?.content;
         if (typeof part === 'string' && part) {
@@ -74,10 +75,12 @@ async function streamReply(endpoint, request, signal, update) {
 // Preserve code indentation and square-bracket indexing. Never interpret
 // model output as HTML, executable code or link targets.
 const codeSpans = /(`{3}[^\n]*\n[\s\S]*?`{3}|`[^`\n]+`)/g;
+// Preserve dates, indexing (x[1]) and numeric lists or intervals such as [1, 2].
+const footnotes = /(?:[ \t]+|(?<![\w]))\[[1-9]\d{0,2}\]/g;
 function outsideCode(text, fn) {
   return text.split(codeSpans).map((chunk,i)=>i%2 ? chunk : fn(chunk)).join('');
 }
-function prose(text, sources) {
+function prose(text) {
   const answer = element('div', 'research-answer');
   let paragraph;
   for (const [i,part] of text.split(codeSpans).entries()) {
@@ -99,25 +102,9 @@ function prose(text, sources) {
         paragraph.append(element('code','',block.slice(1,-1)));
         continue;
       }
-      for (const chunk of block.split(/(\*\*[^*\n]+\*\*|\[\d+\])/g)) {
-        if (chunk.startsWith('**') && chunk.endsWith('**')) {
-          paragraph.append(element('strong', '', chunk.slice(2, -2)));
-        } else if (sources.length && /^\[\d+\]$/.test(chunk)) {
-          const source = sources[Number(chunk.slice(1, -1)) - 1];
-          if (!source) { paragraph.append(chunk); continue; }
-          const link = external(chunk.slice(1,-1), source.url);
-          link.className = 'research-citation';
-          titled(link, chunk + ' ' + source.title + ' · ' + source.label);
-          // Keep the citation with a short word or the last Han characters
-          // without inserting non-breaking spaces in selected or copied text.
-          const tail = paragraph.lastChild;
-          const word = tail?.nodeType===3 && /(?:\b[\w-]{1,12}|[\u3400-\u9fff]{1,2})[ \t]*$/.exec(tail.data);
-          if (word) {
-            const group = element('span','research-cited');
-            group.append(tail.splitText(word.index),link);
-            paragraph.append(group);
-          } else paragraph.append(link);
-        } else paragraph.append(chunk);
+      for (const [j,chunk] of block.split(/(\*\*[^*\n]+\*\*)/g).entries()) {
+        if (j%2) paragraph.append(element('strong','',chunk.slice(2,-2)));
+        else if (chunk) paragraph.append(chunk);
       }
     }
   }
@@ -298,18 +285,6 @@ function init() {
     });
   }
   scroll.addEventListener('scroll',checkLatest,{passive:true});
-  scroll.addEventListener('toggle',checkLatest,true);
-  scroll.addEventListener('click',event=>{
-    // A tap on a summary need not focus it. Only reveal user-opened sources.
-    const details=event.target.closest('.research-sources > summary')?.parentElement;
-    if (!details || details.open) return;
-    requestAnimationFrame(()=>{
-      if (!details.open || !details.isConnected) return;
-      const box=details.getBoundingClientRect(), area=scroll.getBoundingClientRect();
-      const delta=Math.min(box.bottom - area.bottom + 8,box.top - area.top - 4);
-      if (delta>0) scroll.scrollBy({top:delta,behavior:reduced.matches?'instant':'smooth'});
-    });
-  });
   if (window.ResizeObserver) new ResizeObserver(checkLatest).observe(scroll);
   viewport?.addEventListener('resize',fitViewport);
   desk.addEventListener('focusin',fitViewport);
@@ -365,15 +340,13 @@ function init() {
     if (line.textContent!==copy) line.textContent=copy;
   }
 
-  // Only link source records provided separately by the server. Model
-  // text, links in the chat transcript and code examples are never URLs.
-  function sourceFor(ref) {
-    if (!ref || !Number.isSafeInteger(ref.index) || ref.index<0 ||
-        typeof ref.url!=='string' || ref.url.length>2048 || /[\s\\\p{Cc}\p{Cf}]/u.test(ref.url) ||
-        typeof ref.title!=='string' || !ref.title.trim() || ref.title.length>512 ||
-        (ref.paperId && !papers.has(ref.paperId))) return null;
-    const {index,title,url,paperId}=ref;
-    let target=papers.get(paperId);
+  // Only explicit link requests get server-selected destinations. Never turn
+  // model output, search events or conversation history into clickable URLs.
+  function replyLink(ref) {
+    if (!ref || typeof ref.url!=='string' || ref.url.length>2048 || /[\s\\\p{Cc}\p{Cf}]/u.test(ref.url) ||
+        typeof ref.title!=='string' || !ref.title.trim() || ref.title.length>512) return null;
+    const {url}=ref;
+    let target;
     if (/^\.\/#[\w-]+$/.test(url)) {
       target=document.getElementById(url.slice(3));
       if (!target || desk.contains(target)) return null;
@@ -389,38 +362,15 @@ function init() {
             /\.(?:localhost|local|internal|invalid)$/.test(parsed.hostname)) return null;
       } catch {return null;}
     }
-    const brief=s=>typeof s==='string'?s.slice(0,160):'';
-    return {index,title,url,paperId,target,label:brief(ref.label),short:brief(ref.short),venue:brief(ref.venue)};
-  }
-
-  // A reply may cite e.g. [9], [3], [9] while containing only two source
-  // records. Use the first mention to assign compact display numbers.
-  function present(reply) {
-    const byNumber=new Map();
-    for (const ref of (reply.sources||[]).slice(0,64)) {
-      const source=sourceFor(ref);
-      if (source && !byNumber.has(source.index)) byNumber.set(source.index,source);
-    }
-    const used=new Map();
-    const text=outsideCode(reply.text,part=>{
-      if (!byNumber.size) return part;
-      return part.replace(/\[(\d+(?:\s*[,，]\s*\d+)*)\]/g, (_,group)=>
-        group.split(/[,，]/).map(key=>{
-          const n=Number(key);
-          if (!n || !byNumber.has(n)) return '';
-          if (!used.has(n)) used.set(n,used.size+1);
-          return '['+used.get(n)+']';
-        }).join(''));
-    });
-    // For an explicit profile or statistics lookup the server may also
-    // supply the requested link when the model omits its inline marker.
-    // Leave the answer untouched and put those links after any cited ones.
-    for (const index of byNumber.keys()) {
-      if (index>0 && !used.has(index)) used.set(index,used.size+1);
-    }
-    const related=!used.size && byNumber.has(0);
-    const sources=related?[byNumber.get(0)]:Array.from(used.keys(),n=>byNumber.get(n));
-    return {text, sources, related};
+    const clean=s=>typeof s==='string'?s.replace(/[\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/g,' ').trim():'';
+    const title=clean(ref.title);
+    if (!title) return null;
+    const label=clean(ref.label).slice(0,160);
+    const resource=/^(PDF|Code|Poster)\b/i.exec(label)?.[1];
+    const name=(clean(ref.short) || title.replace(/^Shiye Lei · /,'')) + (resource?' · '+resource:'');
+    const link=target ? button(name,()=>locate(target)) : external(name,url);
+    link.title=[title,label].filter(Boolean).join(' · ');
+    return link;
   }
 
   function locate(target) {
@@ -435,42 +385,28 @@ function init() {
 
   function finish(node, reply, chinese, label) {
     const localize = (en, cn) => chinese ? cn : en;
-    const {text,sources,related}=present(reply);
-    const answer=chinese?outsideCode(text,part=>part.replace(/[ \t]+([。！？、，])/g,'$1')):text;
-    node.replaceChildren(prose(answer, related?[]:sources));
-    const refs = element('div','research-references');
-    for (const [i, source] of sources.entries()) {
-      const row = element('div', 'research-ref');
-      const name = source.short || source.title.replace(/^Shiye Lei · /,'');
-      const title = related ? name : '[' + (i+1) + '] ' + name;
-      const go = source.target ? button(title, () => locate(source.target)) : element('div','research-ref-title', title);
-      if (source.target) go.title = localize('Find on page · ', '在主页中定位 · ') + source.title;
-      const prefix = source.venue && source.venue.split(' ')[0] + ' · ';
-      const detail = prefix && source.label?.startsWith(prefix) ? source.label.slice(prefix.length) : source.label;
-      const metadata = [source.venue, detail].filter(Boolean).join(' · ');
-      if (metadata) go.append(element('span','',metadata));
-      if (!source.target) row.classList.add('research-ref-link');
-      const caption = /^PDF|^Code|^Poster/.test(source.label)?source.label.split(' ')[0]:localize('Open','打开');
-      const open = external(caption + ' ↗', source.url);
-      titled(open, [source.title,metadata].filter(Boolean).join(' · '));
-      row.append(go,open);
-      refs.append(row);
+    const answer=outsideCode(reply.text,part=>{
+      const text=part.replace(footnotes,'');
+      return chinese?text.replace(/[ \t]+([。！？、，])/g,'$1'):text;
+    }).trim();
+    node.replaceChildren(prose(answer));
+    if (reply.links?.length) {
+      const links=element('div','research-links');
+      const seen=new Set();
+      for (const item of reply.links.slice(0,32)) {
+        if (seen.has(item?.url)) continue;
+        const link=replyLink(item);
+        if (link) { links.append(link); seen.add(item.url); }
+      }
+      if (seen.size) node.append(links);
     }
+    const plain=outsideCode(answer,part=>part.replaceAll('**',''));
     const actions = element('div','research-answer-tools');
-    if (sources.length) {
-      const disclosure = element('details','research-sources');
-      const count = related ? localize('Related paper','相关论文')
-        : localize(sources.length + (sources.length===1 ? ' source' : ' sources'), sources.length + ' 条出处');
-      disclosure.append(element('summary','',count),refs);
-      disclosure.open = !related && sources.length<=3 && sources.every(s=>!s.paperId);
-      actions.append(disclosure);
-    }
     const copyLabel = localize('Copy','复制');
     let copyTimer;
     const copy = button(copyLabel, async () => {
-      const urls = sources.map((s,i) => (related?'':'['+(i+1)+'] ')+[s.title,s.label,new URL(s.url,location.href).href].filter(Boolean).join(' · '));
       try {
-        await navigator.clipboard.writeText([outsideCode(answer,s=>s.replaceAll('**','')),...urls].join('\n\n'));
+        await navigator.clipboard.writeText(plain);
         copy.textContent = localize('Copied','已复制');
         copy.setAttribute('data-copied','');
       } catch {
@@ -485,14 +421,12 @@ function init() {
       }, 1800);
     }, 'research-copy');
     copy.setAttribute('aria-live','polite');
-    actions.prepend(copy);
+    actions.append(copy);
     if (label) actions.append(element('span','',label));
     node.append(actions);
     node.removeAttribute('aria-busy');
     node.querySelector('.research-answer').lang = chinese ? 'zh-CN' : 'en';
-    const plain=outsideCode(answer,part=>
-      (sources.length && !related ? part.replace(/[ \t]*\[\d+\]/g,'') : part).replaceAll('**','')).trim();
-    const ids=reply.paperFocus?.length ? reply.paperFocus : sources.map(s=>s.paperId);
+    const ids=reply.paperFocus || [];
     return {answer:plain,papers:[...new Set(ids.filter(id=>papers.has(id)))].slice(0,3)};
   }
 
@@ -547,21 +481,42 @@ function init() {
       scroll.scrollTop = scroll.scrollTop > start+2 ? scroll.scrollHeight : start;
       checkLatest();
     };
-    const status = element('p', 'research-progress', chinese?'正在回答':'Thinking');
+    const thinking = chinese?'正在回答':'Thinking';
+    const status = element('p', 'research-progress', thinking);
+    status.setAttribute('role','status');
     const draft = element('div','research-answer');
     draft.lang = chinese ? 'zh-CN' : 'en';
-    node.append(status,draft);
+    node.append(draft,status);
     pin();
+    // Only a tool event can show web activity. Never render a search query,
+    // visited URL or arbitrary status string in the progress indicator.
+    const activity = phase => {
+      if (active!==job) return;
+      let caption;
+      switch (phase) {
+        case 'researching': caption=chinese?'正在查阅资料':'Looking that up'; break;
+        case 'searching': caption=chinese?'正在搜索网页':'Searching the web'; break;
+        case 'reading': caption=chinese?'正在阅读网页':'Reading the page'; break;
+        case 'answering': caption=thinking; break;
+        case 'unavailable': caption=chinese?'暂时无法联网':'Web unavailable'; break;
+        default: return;
+      }
+      const atEnd=nearEnd();
+      if (phase==='researching' || phase==='searching' || phase==='reading') status.dataset.activity=phase;
+      else delete status.dataset.activity;
+      if (status.textContent!==caption) status.textContent=caption;
+      status.hidden=false;
+      if (atEnd) pin();
+    };
     const paint = () => {
       job.frame = null;
       if (active !== job) return;
       const atEnd = nearEnd();
-      status.hidden = true;
-      // Source numbers are assigned once the complete answer is available.
+      // Keep partial Markdown and stray footnotes out of the streaming text.
       const partial = outsideCode(job.partial,part=>part
-        .replace(/[ \t]*\[[\d,， ]*(?:\]|$)/g,'')
+        .replace(footnotes,'').replace(/[ \t]*\[[\d,， ]*$/,'')
         .replace(/\*\*[^*\n]+\*\*|\*\*|\*$/g,match=>match.length>2 ? match : ''));
-      const next = prose(partial,[]);
+      const next = prose(partial);
       // Leave completed paragraphs in place while the final one grows.
       let i=0;
       while (draft.children[i]?.isEqualNode(next.children[i] || null)) i++;
@@ -570,14 +525,15 @@ function init() {
       if (atEnd) pin();
       else checkLatest();
     };
-    const timeout=setTimeout(()=>job.controller.abort(),105000);
+    const timeout=setTimeout(()=>job.controller.abort(),120000);
     let reply, failure;
     try {
       reply = await streamReply(endpoint, request, job.controller.signal, text => {
         if (active !== job) return;
+        if (text.trim()) status.hidden=true;
         job.partial = text;
         job.frame ??= requestAnimationFrame(paint);
-      });
+      }, activity);
     } catch (err) {
       failure = err.message;
     } finally {
