@@ -1,0 +1,68 @@
+<svg class="research-symbols" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="research-spark" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M10.4 3.1C11.6 9.3 13.7 12 20 13c-6.3 1.2-8.4 3.6-9.6 10C9.3 16.6 6.9 14.2.8 13c6.1-1 8.5-3.7 9.6-9.9Z"/>
+    <path fill="var(--glint,currentColor)" d="M19 0c.7 3.4 1.6 4.4 5 5-3.4.7-4.3 1.7-5 5-.6-3.3-1.6-4.3-5-5 3.4-.6 4.4-1.6 5-5Z"/>
+  </symbol>
+</svg>
+<section class="research-desk" inert aria-hidden="true" id="research-desk" aria-label="AI chat"
+    data-contact="{{ site.research_assistant.contact_endpoint | default: '' | escape }}"
+    data-endpoint="{{ site.research_assistant.endpoint | default: '' | escape }}">
+  <div class="research-fold">
+  <div class="research-sheet">
+    <header class="research-head">
+      {% include research-landscape.svg %}
+      <div class="research-tools">
+        <button id="research-latest" type="button" aria-controls="research-thread" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 6 6.5 5.5L18.5 6m-13 6.5L12 18l6.5-5.5"/></svg>
+          <span></span>
+        </button>
+        <button type="button" id="research-new" aria-controls="research-thread" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-5.5L4 21l.9-3.58A5 5 0 0 1 3 13.5v-5a5 5 0 0 1 5-5Z"/><path d="M8.75 11h6.5M12 7.75v6.5"/></svg>
+        </button>
+        <button type="button" id="research-undo" aria-controls="research-thread" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 3.5 9.5l5 5M4 9.5h11.5a5 5 0 1 1 0 10H12"/></svg>
+        </button>
+        <button type="button" id="research-close" aria-label="Collapse">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="research-chat">
+      <div class="research-scroll" tabindex="0" hidden>
+        <div id="research-thread" role="log" aria-live="polite" aria-relevant="additions"></div>
+      </div>
+      <footer class="research-foot">
+        <button id="research-resume" type="button" aria-controls="research-note" hidden></button>
+        <form id="research-form" autocomplete="off">
+          <textarea id="research-input" aria-describedby="research-privacy" rows="1" maxlength="600" autocomplete="off" enterkeyhint="send"></textarea>
+          <button type="submit" id="research-send" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" stroke="none" fill="currentColor"/></svg>
+          </button>
+        </form>
+        <p class="research-privacy" id="research-privacy" aria-live="polite" hidden></p>
+      </footer>
+    </div>
+    <section id="research-note" aria-labelledby="research-note-title" hidden>
+      <div class="note-intro">
+        <h3 id="research-note-title" tabindex="-1">Leave Shiye a note</h3>
+        <button type="button" id="research-back" aria-controls="research-chat">Back to chat</button>
+      </div>
+      <div class="note-body">
+        <form id="research-note-form" method="post" autocomplete="off" hidden>
+          <label for="research-email" id="research-email-label">Your email</label>
+          <input type="email" id="research-email" required autocomplete="email" maxlength="254" placeholder="you@example.com" inputmode="email">
+          <label for="research-message" id="research-message-label">Message</label>
+          <textarea id="research-message" rows="4" required maxlength="2000"></textarea>
+          <div class="note-actions">
+            <p id="research-note-privacy"></p>
+            <button type="submit" id="research-note-send" aria-describedby="research-note-privacy"></button>
+          </div>
+        </form>
+        <p id="research-note-status" tabindex="-1" role="status" aria-live="polite"></p>
+        {% if site.author.email %}<a id="research-mailto" href="mailto:{{ site.author.email | escape }}" hidden>Email Shiye ↗</a>{% endif %}
+      </div>
+    </section>
+  </div>
+  </div>
+</section>

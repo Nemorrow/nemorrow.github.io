@@ -5,3 +5,14 @@ _site/
 vendor/
 __pycache__/
 assets/data/.codex-usage-*.tmp
+
+# Private assistant services and local state must stay outside Pages.
+/scripts/research-worker/
+/private/
+/.wrangler/
+**/.dev.vars*
+**/.env
+**/.env.*
+**/wrangler.jsonc
+**/toor-index.json
+**/*.sqlite*

@@ -340,3 +340,8 @@ visitor_analytics:
   script_url: "https://cloud.umami.is/script.js"
   website_id: "2557fd9a-808e-454e-9f0b-b13bae99e5db"
   domains: "shiyelei.com,www.shiyelei.com,nemorrow.github.io"
+
+# Only the public API addresses belong in this repository.
+research_assistant:
+  endpoint: "https://shiye-research.shiyelei.workers.dev/ask"
+  contact_endpoint: "https://shiye-research.shiyelei.workers.dev/contact"
