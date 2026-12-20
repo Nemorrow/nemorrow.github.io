@@ -1,4 +1,4 @@
-import { conversationHistory, isMessage, contactEmail, messageDraft } from './chat-transport.js';
+import { conversationHistory, isMessage, contactEmail, messageDraft } from './chat-transport.js?v=toor-6';
 
 const byId = id => document.getElementById('research-' + id);
 const desk = byId('desk');
@@ -45,7 +45,7 @@ async function streamReply(endpoint, request, signal, update, activity) {
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let pending = '', text = '', links=[], paperFocus=[];
+  let pending = '', text = '', links=[], paperFocus=[], contact;
   try {
     for (;;) {
       const chunk = await reader.read();
@@ -56,10 +56,13 @@ async function streamReply(endpoint, request, signal, update, activity) {
       for (const line of lines) {
         if (!line.startsWith('data:')) continue;
         const payload = line.slice(5).trim();
-        if (payload === '[DONE]' && text.trim()) return {text:text.trim(),links,paperFocus};
+        if (payload === '[DONE]' && text.trim()) return {text:text.trim(),links,paperFocus,contact};
         if (!payload) continue;
         const event = JSON.parse(payload);
+        // A lookup supersedes its provisional draft, including on retry.
+        if (event.web==='researching' && text) { text=''; update(text); }
         if (typeof event.web === 'string') activity(event.web);
+        if (event.contact==='contact' || event.contact==='note') contact=event.contact;
         if (Array.isArray(event.links)) links=event.links;
         if (Array.isArray(event.paperFocus)) paperFocus=event.paperFocus;
         const part = event.choices?.[0]?.delta?.content;
@@ -79,6 +82,14 @@ const codeSpans = /(`{3}[^\n]*\n[\s\S]*?`{3}|`[^`\n]+`)/g;
 const footnotes = /(?:[ \t]+|(?<![\w]))\[[1-9]\d{0,2}\]/g;
 function outsideCode(text, fn) {
   return text.split(codeSpans).map((chunk,i)=>i%2 ? chunk : fn(chunk)).join('');
+}
+function answerText(text, chinese, partial=false) {
+  return outsideCode(text,part=>{
+    let clean=part.replace(footnotes,'');
+    if (partial) clean=clean.replace(/[ \t]*\[[\d,， ]*$/,'')
+      .replace(/\*\*[^*\n]+\*\*|\*\*|\*$/g,match=>match.length>2 ? match : '');
+    return chinese ? clean.replace(/[ \t]+([。！？、，])/g,'$1') : clean;
+  }).trim();
 }
 function prose(text) {
   const answer = element('div', 'research-answer');
@@ -111,6 +122,16 @@ function prose(text) {
   return answer;
 }
 
+// Keep already rendered paragraphs and the answer itself in place, including
+// when the last frame is followed immediately by the final metadata.
+function renderAnswer(target, text) {
+  const next=prose(text);
+  let i=0;
+  while (target.children[i]?.isEqualNode(next.children[i] || null)) i++;
+  while (target.children.length>i) target.lastChild.remove();
+  if (next.children.length>i) target.append(...Array.from(next.children).slice(i));
+}
+
 function init() {
   const launch = byId('launch'), close = byId('close'), reset = byId('new');
   const undo = byId('undo');
@@ -125,8 +146,11 @@ function init() {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const endpoint = desk.dataset.endpoint;
   const completed = new WeakMap();
+  const currentTurns = () => [...thread.querySelectorAll('.research-question')]
+    .map(node=>completed.get(node)).filter(Boolean);
+
   let opener, active, zh=false, opened=false, compacted=false;
-  let previousChat, returnY, unread=false;
+  let previousChat, returnY, lastView, unread=false;
   const t = (en, cn) => zh ? cn : en;
 
   // The composer hands a private draft to this form before creating a chat turn.
@@ -134,13 +158,18 @@ function init() {
   const noteForm = byId('note-form'), noteSend = byId('note-send'), mailto = byId('mailto');
   const email = byId('email'), message = byId('message'), status = byId('note-status');
   const preview = endpoint === 'http://127.0.0.1:4197/ask';
+  // The owner's loopback preview can group turns in one test chat. Keep
+  // this handle in memory only, separate from notes and analytics.
+  const localReview = preview && location.origin === 'http://127.0.0.1:4174';
+  let localThread;
   const inbox = preview ? 'http://127.0.0.1:4197/contact' : desk.dataset.contact;
   let sending = false, noteState = '', retryId = '';
 
   function noteLabels() {
     back.textContent = t('Back to chat','返回对话');
     back.disabled = sending;
-    resume.textContent = t('Resume draft','继续编辑留言');
+    resume.textContent = (email.value || message.value)
+      ? t('Resume draft','继续编辑留言') : t('Reopen note form','重新打开留言框');
     byId('note-title').textContent = t('Leave Shiye a note','给雷诗叶留言');
     if (mailto) {
       mailto.hidden = !!inbox && !['error','limit','forbidden','paused'].includes(noteState);
@@ -149,17 +178,13 @@ function init() {
     byId('email-label').textContent = t('Your email','你的邮箱');
     byId('message-label').textContent = t('Message','留言内容');
     message.placeholder = t('Write your note here…', '想对雷诗叶说些什么…');
-    byId('note-privacy').textContent = preview
-      ? t('Saved on this Mac for 30 days. No email is sent.','预览仅在这台 Mac 上保留 30 天，不发送邮件。')
-      : t('Only your email and note go to Shiye. Kept for 30 days on Cloudflare. Email Shiye to request deletion.',
-          '仅提交邮箱和留言，不附带对话。留言在 Cloudflare 保留 30 天，可通过主页邮箱申请删除。');
     noteSend.textContent = sending ? t('Saving…','保存中…') : preview ? t('Save locally','保存到本机') : t('Send note','提交留言');
     const saved = noteState==='saved';
     noteForm.hidden = saved || !inbox;
     email.readOnly = message.readOnly = noteSend.disabled = sending;
     status.textContent = !inbox ? t('Use the email link to contact Shiye directly.', '请通过邮件直接联系雷诗叶。')
-      : saved ? (preview ? t('Saved on this Mac for preview. No email was sent.', '测试留言已保存在这台 Mac 上，未发送邮件。')
-        : t('Your note is in Shiye’s inbox. Thank you.', '留言已存入雷诗叶的收件箱，谢谢。'))
+      : saved ? (preview ? t('Saved locally.', '已保存到本机。')
+        : t('Note sent. Thank you.', '留言已提交，谢谢。'))
       : noteState==='invalid' ? t('Check your email and enter a message.', '请检查邮箱地址并填写留言。')
       : noteState==='forbidden' ? t('Notes are unavailable from this page. You can email Shiye directly.', '当前页面无法提交留言，可以直接发邮件。')
       : noteState==='blocked' ? t('Please remove sensitive details and revise your note.', '请去掉敏感信息，调整留言后再试。')
@@ -170,6 +195,8 @@ function init() {
   }
   function showNote(show, draft='') {
     if (sending || active) return;
+    if (show && noteState==='saved') noteState='';
+    if (!show) lastView='form';
     if (draft && inbox) {
       const fields = messageDraft(draft);
       if ((email.value && fields.email && fields.email!==email.value) ||
@@ -304,12 +331,18 @@ function init() {
     launch.toggleAttribute('data-unread', !opened && unread);
   }
   function controls() {
-    resume.hidden = !note.hidden || !(email.value || message.value) || !!active;
+    resume.hidden = !note.hidden || !(email.value || message.value || lastView==='form') || !!active;
+    for (const btn of thread.querySelectorAll('.research-open-note')) btn.disabled=!!active || sending;
     const privateNote = isMessage(input.value);
     send.disabled = !active && !input.value.trim();
     send.toggleAttribute('data-stop', !!active);
     titled(send, active ? t('Stop answer','停止回答') : privateNote ? t('Review your note','核对留言草稿') : t('Send question','发送问题'));
-    privacy(privateNote);
+    const contextStatus=byId('context-status');
+    contextStatus.hidden=!compacted;
+    if (compacted) {
+      const hint=t('Earlier turns have been shortened.', '较早的对话内容已精简。');
+      if (contextStatus.textContent!==hint) contextStatus.textContent=hint;
+    }
     reset.hidden = !note.hidden || !thread.childElementCount;
     undo.hidden = !note.hidden || !previousChat;
     const placeholder = thread.childElementCount ? t('Ask a follow-up…','继续提问…')
@@ -331,16 +364,27 @@ function init() {
     controls();
   }
 
-  function privacy(privateNote=false) {
-    const copy = privateNote
-      ? (/[\u3400-\u9fff]/.test(input.value) ? '下一步先核对留言，内容不会发给 AI。' : 'Review a private draft next. It stays out of chat.')
-      : compacted ? t('Earlier turns have been shortened.', '较早的对话内容已精简。') : '';
-    const line=desk.querySelector('.research-privacy');
-    line.hidden=!copy;
-    if (line.textContent!==copy) line.textContent=copy;
+  // A capability can reveal only the page's published address. No text
+  // returned by the model or submitted by a visitor can become a recipient.
+  function contactPanel(kind, localize) {
+    const panel=element('div','research-contact');
+    const href=mailto?.getAttribute('href')||'';
+    const address=href.startsWith('mailto:') ? href.slice(7) : '';
+    if (kind==='contact' && address && contactEmail(address)===address) {
+      const group=element('div','research-mail');
+      const link=element('a','',address);
+      link.href=href;
+      titled(link,localize('Email ','写邮件给 ')+address);
+      group.append(link,copyControl(address,link,localize('Copy email','复制邮箱'),localize));
+      panel.append(group);
+    }
+    const open=button(localize('Leave a note','给雷诗叶留言'),()=>showNote(true),'research-open-note');
+    open.setAttribute('aria-controls',note.id);
+    panel.append(open);
+    return panel;
   }
 
-  // Only explicit link requests get server-selected destinations. Never turn
+  // Only verified destinations become links. Never turn
   // model output, search events or conversation history into clickable URLs.
   function replyLink(ref) {
     if (!ref || typeof ref.url!=='string' || ref.url.length>2048 || /[\s\\\p{Cc}\p{Cf}]/u.test(ref.url) ||
@@ -375,7 +419,8 @@ function init() {
 
   function locate(target) {
     dismiss(() => {
-      const link = target.querySelector('.publication-title a') || target;
+      if (target.matches('details')) target.open=true;
+      const link = target.querySelector('summary, .publication-title a') || target;
       if (!link.matches('a, [tabindex]')) link.tabIndex = -1;
       link.focus({preventScroll:true});
       target.scrollIntoView({block:'center', behavior:reduced.matches ? 'instant' : 'smooth'});
@@ -383,13 +428,34 @@ function init() {
     });
   }
 
+  function copyControl(plain,target,copyLabel,localize) {
+    let copyTimer;
+    const copy = button(copyLabel, async () => {
+      try {
+        await navigator.clipboard.writeText(plain);
+        copy.textContent = localize('Copied','已复制');
+        copy.setAttribute('data-copied','');
+      } catch {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(target);
+        copy.textContent = localize('Selected','已选中');
+      }
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copy.removeAttribute('data-copied');
+        copy.textContent = copyLabel;
+      }, 1800);
+    }, 'research-copy');
+    copy.setAttribute('aria-live','polite');
+    return copy;
+  }
+
   function finish(node, reply, chinese, label) {
     const localize = (en, cn) => chinese ? cn : en;
-    const answer=outsideCode(reply.text,part=>{
-      const text=part.replace(footnotes,'');
-      return chinese?text.replace(/[ \t]+([。！？、，])/g,'$1'):text;
-    }).trim();
-    node.replaceChildren(prose(answer));
+    const answer=answerText(reply.text,chinese);
+    const target=node.querySelector('.research-answer');
+    renderAnswer(target,answer);
+    node.querySelector('.research-progress')?.remove();
     if (reply.links?.length) {
       const links=element('div','research-links');
       const seen=new Set();
@@ -402,30 +468,11 @@ function init() {
     }
     const plain=outsideCode(answer,part=>part.replaceAll('**',''));
     const actions = element('div','research-answer-tools');
-    const copyLabel = localize('Copy','复制');
-    let copyTimer;
-    const copy = button(copyLabel, async () => {
-      try {
-        await navigator.clipboard.writeText(plain);
-        copy.textContent = localize('Copied','已复制');
-        copy.setAttribute('data-copied','');
-      } catch {
-        const selection = window.getSelection();
-        selection?.selectAllChildren(node.firstElementChild);
-        copy.textContent = localize('Selected','已选中');
-      }
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        copy.removeAttribute('data-copied');
-        copy.textContent = copyLabel;
-      }, 1800);
-    }, 'research-copy');
-    copy.setAttribute('aria-live','polite');
-    actions.append(copy);
+    if (!reply.contact) actions.append(copyControl(plain,target,localize('Copy','复制'),localize));
     if (label) actions.append(element('span','',label));
-    node.append(actions);
+    if (reply.contact) node.append(contactPanel(reply.contact,localize));
+    if (actions.childElementCount) node.append(actions);
     node.removeAttribute('aria-busy');
-    node.querySelector('.research-answer').lang = chinese ? 'zh-CN' : 'en';
     const ids=reply.paperFocus || [];
     return {answer:plain,papers:[...new Set(ids.filter(id=>papers.has(id)))].slice(0,3)};
   }
@@ -434,6 +481,7 @@ function init() {
     if (!active) return;
     const {node,controller,partial,chinese} = active;
     controller.abort();
+    clearTimeout(active.captionTimer);
     if (active.frame) cancelAnimationFrame(active.frame);
     const stopped = chinese ? '已停止' : 'Stopped';
     if (partial?.trim()) {
@@ -458,10 +506,14 @@ function init() {
     }
     thread.querySelector('.research-retry')?.remove();
     previousChat = null;
-    const turns = [...thread.querySelectorAll('.research-question')].map(node=>completed.get(node)).filter(Boolean);
-    const memory = conversationHistory(turns);
+    const memory = conversationHistory(currentTurns());
     compacted=memory.compacted;
-    const request = {question,scope:'',history:memory.history,lang:chinese?'zh':'en'};
+    // A closed form contributes only its view name, never fields or status.
+    const request = {question,scope:'',history:memory.history,lang:chinese?'zh':'en',lastView};
+    if (localReview && globalThis.crypto?.randomUUID) {
+      localThread ??= crypto.randomUUID();
+      request.localThread = localThread;
+    }
     const questionNode = element('p','research-question',question);
     const node = element('article','research-response');
     node.setAttribute('aria-busy','true');
@@ -491,7 +543,7 @@ function init() {
     // Only a tool event can show web activity. Never render a search query,
     // visited URL or arbitrary status string in the progress indicator.
     const activity = phase => {
-      if (active!==job) return;
+      if (active!==job || job.partial?.trim()) return;
       let caption;
       switch (phase) {
         case 'researching': caption=chinese?'正在查阅资料':'Looking that up'; break;
@@ -501,27 +553,24 @@ function init() {
         case 'unavailable': caption=chinese?'暂时无法联网':'Web unavailable'; break;
         default: return;
       }
-      const atEnd=nearEnd();
-      if (phase==='researching' || phase==='searching' || phase==='reading') status.dataset.activity=phase;
-      else delete status.dataset.activity;
-      if (status.textContent!==caption) status.textContent=caption;
-      status.hidden=false;
-      if (atEnd) pin();
+      // Skip passing tool states without delaying the first answer frame.
+      clearTimeout(job.captionTimer);
+      if (status.textContent===caption) return;
+      job.captionTimer=setTimeout(()=>{
+        if (active!==job || job.partial?.trim()) return;
+        const atEnd=nearEnd();
+        if (phase==='researching' || phase==='searching' || phase==='reading') status.dataset.activity=phase;
+        else delete status.dataset.activity;
+        status.textContent=caption;
+        if (atEnd) pin();
+      },180);
     };
     const paint = () => {
       job.frame = null;
       if (active !== job) return;
       const atEnd = nearEnd();
-      // Keep partial Markdown and stray footnotes out of the streaming text.
-      const partial = outsideCode(job.partial,part=>part
-        .replace(footnotes,'').replace(/[ \t]*\[[\d,， ]*$/,'')
-        .replace(/\*\*[^*\n]+\*\*|\*\*|\*$/g,match=>match.length>2 ? match : ''));
-      const next = prose(partial);
-      // Leave completed paragraphs in place while the final one grows.
-      let i=0;
-      while (draft.children[i]?.isEqualNode(next.children[i] || null)) i++;
-      while (draft.children.length>i) draft.lastChild.remove();
-      draft.append(...Array.from(next.children).slice(i));
+      renderAnswer(draft,answerText(job.partial,chinese,true));
+      status.hidden=draft.childElementCount>0;
       if (atEnd) pin();
       else checkLatest();
     };
@@ -530,7 +579,7 @@ function init() {
     try {
       reply = await streamReply(endpoint, request, job.controller.signal, text => {
         if (active !== job) return;
-        if (text.trim()) status.hidden=true;
+        clearTimeout(job.captionTimer);
         job.partial = text;
         job.frame ??= requestAnimationFrame(paint);
       }, activity);
@@ -538,6 +587,7 @@ function init() {
       failure = err.message;
     } finally {
       clearTimeout(timeout);
+      clearTimeout(job.captionTimer);
       if (job.frame) cancelAnimationFrame(job.frame);
     }
     if (active !== job) return;
@@ -547,6 +597,7 @@ function init() {
     launchState();
     if (reply) {
       const {answer,papers} = finish(node,reply,chinese);
+      lastView=reply.contact || (node.querySelector('.research-links') ? 'links' : undefined);
       if (!contactEmail(answer)) completed.set(questionNode,{question,answer,papers});
     } else {
       if (job.partial?.trim()) {
@@ -556,7 +607,7 @@ function init() {
         node.removeAttribute('aria-busy');
       }
       const reason = failure==='403' ? t('Chat is unavailable from this page.', '当前页面无法使用在线对话。')
-        : failure==='use_contact' ? t('Type “Leave Shiye a note” to open a private form.', '输入“给雷诗叶留言”打开独立留言框。')
+        : failure==='use_contact' ? t('Use the separate form for a private note.', '请在独立表单中填写留言。')
         : failure==='422' ? t('Please rephrase and leave out sensitive details.', '请换个问法，并去掉敏感信息。')
         : failure==='429' ? t('Limit reached. Please try again later.', '已达限额，请稍后再试。')
         : job.partial?.trim() ? t('Reply interrupted.', '回答中断。')
@@ -571,6 +622,7 @@ function init() {
         },'research-retry'));
       }
       node.append(alert);
+      if (failure==='use_contact') node.append(contactPanel('note',t));
     }
     controls();
     if (stay) pin();
@@ -616,7 +668,9 @@ function init() {
     if (active) abort();
     else ask(input.value);
   });
-  input.addEventListener('input', () => { resize(); controls(); });
+  input.addEventListener('input', () => {
+    resize(); controls();
+  });
   input.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229 || event.repeat) return;
     event.preventDefault();
@@ -626,7 +680,9 @@ function init() {
     if (reset.hidden) return;
     abort();
     // A single in-memory undo. Detached turns cannot enter a new request.
-    previousChat = {nodes:[...thread.children],draft:input.value,top:scroll.scrollTop,compacted,zh};
+    previousChat = {nodes:[...thread.children],draft:input.value,top:scroll.scrollTop,compacted,zh,lastView,localThread};
+    localThread=undefined;
+    lastView=undefined;
     compacted=false;
     input.value = '';
     thread.replaceChildren();
@@ -642,6 +698,8 @@ function init() {
     const saved = previousChat;
     previousChat = null;
     zh=saved.zh;
+    lastView=saved.lastView;
+    localThread=saved.localThread;
     compacted=saved.compacted;
     thread.replaceChildren(...saved.nodes);
     scroll.hidden=false;

@@ -34,13 +34,13 @@
       <footer class="research-foot">
         <button id="research-resume" type="button" aria-controls="research-note" hidden></button>
         <form id="research-form" autocomplete="off">
-          <textarea id="research-input" aria-describedby="research-privacy" rows="1" maxlength="600" autocomplete="off" enterkeyhint="send"></textarea>
+          <textarea id="research-input" aria-describedby="research-context-status" rows="1" maxlength="600" autocomplete="off" enterkeyhint="send"></textarea>
           <button type="submit" id="research-send" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg>
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" stroke="none" fill="currentColor"/></svg>
           </button>
         </form>
-        <p class="research-privacy" id="research-privacy" aria-live="polite" hidden></p>
+        <p class="research-context-status" id="research-context-status" aria-live="polite" hidden></p>
       </footer>
     </div>
     <section id="research-note" aria-labelledby="research-note-title" hidden>
@@ -54,10 +54,7 @@
           <input type="email" id="research-email" required autocomplete="email" maxlength="254" placeholder="you@example.com" inputmode="email">
           <label for="research-message" id="research-message-label">Message</label>
           <textarea id="research-message" rows="4" required maxlength="2000"></textarea>
-          <div class="note-actions">
-            <p id="research-note-privacy"></p>
-            <button type="submit" id="research-note-send" aria-describedby="research-note-privacy"></button>
-          </div>
+          <button type="submit" id="research-note-send"></button>
         </form>
         <p id="research-note-status" tabindex="-1" role="status" aria-live="polite"></p>
         {% if site.author.email %}<a id="research-mailto" href="mailto:{{ site.author.email | escape }}" hidden>Email Shiye ↗</a>{% endif %}
