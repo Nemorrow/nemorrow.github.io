@@ -94,8 +94,13 @@ html[data-theme="dark"] .research-launch[aria-expanded="true"]::before {
 }
 /* Keep the page still while a focused composer moves below a streaming reply. */
 html:has(.research-desk[aria-hidden="false"]) { overflow-anchor:none; }
-.research-desk[aria-hidden="false"] { grid-template-rows:1fr; visibility:visible; }
-.research-fold { min-height:0; min-width:0; overflow:hidden; }
+.research-desk[aria-hidden="false"] {
+  grid-template-rows:1fr;
+  visibility:visible;
+  padding-top:var(--keyboard-pan,0px);
+}
+/* Clip the opening animation without creating a second focus scroller. */
+.research-fold { min-height:0; min-width:0; overflow:hidden; overflow:clip; }
 html[data-theme="dark"] .research-desk {
   --panel:#1c2420;
   --input:#151c19;
@@ -209,6 +214,7 @@ html[data-theme="dark"] .research-moon { opacity:1; }
   display:flow-root;
   padding-bottom:.25rem;
 }
+.research-desk[data-scrollable] .research-scroll { overscroll-behavior-y:contain; }
 .research-scroll:has(.research-response[aria-busy]) { min-height:min(9rem,var(--limit)); }
 .research-scroll[data-above] { --above:.72rem; }
 .research-scroll[data-below] { --below:.72rem; }
@@ -269,6 +275,7 @@ html[data-theme="dark"] .research-moon { opacity:1; }
 #research-input {
   display:block;
   resize:none;
+  field-sizing:content;
   flex:1;
   min-width:0;
   min-height:2.5rem;
@@ -505,6 +512,7 @@ html[data-theme="dark"] .research-moon { opacity:1; }
   .research-links :is(a,button), #research-back, #research-resume, #research-mailto { min-height:44px; }
   #research-input { min-height:44px; padding-block:10px; }
   #research-input, #research-note-form :is(input,textarea) { font-size:max(16px,1rem); }
+  #research-note-form textarea { max-height:clamp(6rem,calc(var(--visible-height) - 3rem),18rem); }
 }
 @media (max-width:45em) {
   .research-desk { --pad:clamp(.875rem, 4.2vw, 1.375rem); }

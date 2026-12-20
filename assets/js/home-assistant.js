@@ -268,10 +268,14 @@ function init() {
   });
 
 
+  const contentSizing = CSS.supports('field-sizing', 'content');
   function resize() {
     if (!note.hidden) return;
-    input.style.height = 'auto';
-    input.style.height = input.scrollHeight + 'px';
+    // Avoid collapsing a live selection on every IME update.
+    if (!contentSizing) {
+      input.style.height = 'auto';
+      input.style.height = input.scrollHeight + 'px';
+    }
     fitViewport();
   }
   function nearEnd() {
@@ -287,34 +291,67 @@ function init() {
     scroll.toggleAttribute('data-above',scroll.scrollTop > 4);
     scroll.toggleAttribute('data-below',!latest.hidden);
   }
-  // The on-screen keyboard can shrink the visual viewport without resizing
-  // the layout viewport. Adjust only on focus or resize, never on page scroll.
+  // Safari can pan the visual viewport separately from scrolling the page,
+  // before or after the keyboard changes the available height.
   const viewport = window.visualViewport;
-  let frame;
+  const sheet = desk.querySelector('.research-sheet');
+  let frame, following = false;
   function fitViewport() {
-    if (!opened || !viewport || viewport.scale !== 1) return;
+    if (!opened || !viewport || frame) return;
+    frame = requestAnimationFrame(syncViewport);
+  }
+  function syncViewport() {
+    frame = null;
+    if (!opened || viewport.scale !== 1 || viewport.height < 1) return;
     if (!touch.matches) {
       desk.style.removeProperty('--visible-height');
       desk.style.removeProperty('--composer-height');
+      desk.style.removeProperty('--keyboard-pan');
       return;
     }
-    desk.style.setProperty('--visible-height',viewport.height+'px');
-    if (note.hidden) desk.style.setProperty('--composer-height',form.offsetHeight+'px');
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = null;
-      const field = document.activeElement;
-      if (!opened || ![input,email,message].includes(field)) return;
-      const box = (field===input ? form : field).getBoundingClientRect();
-      const bottom = viewport.offsetTop + viewport.height - 12;
-      const shift = Math.min(box.top - viewport.offsetTop - 8,box.bottom - bottom);
-      if (shift > 1) window.scrollBy({top:Math.ceil(shift),behavior:'instant'});
-    });
+    const {height, offsetTop} = viewport;
+    const atEnd = !scroll.hidden && note.hidden && nearEnd();
+    const composer = form.offsetHeight;
+    // At document scrollY=0 there is no more room to scroll back up.
+    // Keep the inline panel below any remaining visual-only keyboard pan.
+    const pan = Math.max(0, offsetTop - (desk.getBoundingClientRect().top + window.scrollY));
+    desk.style.setProperty('--keyboard-pan',pan+'px');
+    desk.style.setProperty('--visible-height',height+'px');
+    if (composer) desk.style.setProperty('--composer-height',composer+'px');
+    if (atEnd && !nearEnd()) scroll.scrollTop = scroll.scrollHeight;
+
+    const field = document.activeElement;
+    if (!following || ![input,email,message].includes(field)) return;
+    const box = (field===input ? form : field).getBoundingClientRect();
+    const top = offsetTop + 8, bottom = offsetTop + height - 12;
+    if (box.top >= top-1 && box.bottom <= bottom+1) return;
+    // Recover from a native overscroll as well as a covered composer.
+    const panel = sheet.getBoundingClientRect();
+    const target = panel.height <= bottom-top ? panel : box;
+    const shift = target.top < top ? target.top-top : target.bottom-bottom;
+    if (Math.abs(shift) > 1 && target.height <= bottom-top)
+      window.scrollTo({top:Math.max(0, Math.round(window.scrollY + shift)), behavior:'instant'});
   }
+  function followField(event) {
+    if (!touch.matches || ![input,email,message].includes(event.target)) return;
+    following = true;
+    fitViewport();
+  }
+  function releaseField() { following = false; }
   scroll.addEventListener('scroll',checkLatest,{passive:true});
-  if (window.ResizeObserver) new ResizeObserver(checkLatest).observe(scroll);
+  if (window.ResizeObserver) {
+    new ResizeObserver(checkLatest).observe(scroll);
+    new ResizeObserver(fitViewport).observe(form);
+  }
   viewport?.addEventListener('resize',fitViewport);
-  desk.addEventListener('focusin',fitViewport);
+  viewport?.addEventListener('scroll',fitViewport);
+  desk.addEventListener('focusin',followField);
+  desk.addEventListener('input',followField);
+  desk.addEventListener('focusout',releaseField);
+  // Yield to intentional scrolling. Resume only on focus or typing.
+  window.addEventListener('touchmove',releaseField,{passive:true});
+  window.addEventListener('wheel',releaseField,{passive:true});
+  window.addEventListener('scroll',()=>{ if (following) fitViewport(); },{passive:true});
   window.addEventListener('resize',()=>{ if (opened) { resize(); checkLatest(); } });
   latest.addEventListener('click',()=>{
     scroll.scrollTo({top:scroll.scrollHeight,behavior:reduced.matches || active?'instant':'smooth'});
@@ -648,6 +685,8 @@ function init() {
   function dismiss(after) {
     if (!opened) return;
     opened=false;
+    releaseField();
+    desk.style.removeProperty('--keyboard-pan');
     if (!after) opener?.focus({preventScroll:true});
     desk.inert=true;
     desk.setAttribute('inert','');
