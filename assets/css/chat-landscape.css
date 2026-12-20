@@ -1,0 +1,42 @@
+/* Keep the scene clear of the tools even while the latest-message shortcut
+   is hidden. Its position must not jump as a visitor reads a long answer. */
+@media (max-width:34em) {
+  .research-head:has(#research-new:not([hidden])) .research-landscape,
+  .research-desk[data-focus-mode] .research-head:has(#research-undo:not([hidden])) .research-landscape {
+    width:clamp(0px, 100% - 174px, 10.25rem);
+    left:clamp(50% - 43px, 100% - 130px - 5.125rem, 50%);
+  }
+}
+@media (max-width:30em) {
+  #research-latest { padding:0; width:44px; }
+  #research-latest span { display:none; }
+  #research-latest::before { inset:7px; }
+}
+
+/* Slow layers behind the pines. Pausing the layers while the weather group
+   fades out keeps their current position, even on a very short request. */
+@media (prefers-reduced-motion:no-preference) {
+  .research-landscape { transition:left .32s ease, width .32s ease; }
+  .research-desk[aria-hidden="false"] .research-scene {
+    animation:scene-unveil .48s .06s ease-out backwards;
+  }
+  #research-aureole { color:var(--sun); transition:color .24s; }
+  html[data-theme="dark"] #research-aureole { color:#ffdea1; }
+  .research-weather { transition:opacity .72s ease-out; }
+  .research-desk[data-busy][aria-hidden="false"] .research-weather {
+    opacity:1;
+    transition-duration:.58s;
+  }
+  .research-halo { animation:scene-glow 3.8s ease-in-out infinite alternate paused; }
+  .research-valley { animation:scene-drift 6.4s ease-in-out infinite alternate paused; }
+  .research-foothills { animation:scene-drift 8s ease-in-out infinite alternate-reverse paused; }
+  .research-desk[data-busy][aria-hidden="false"] .research-weather > * {
+    animation-play-state:running;
+  }
+  @keyframes scene-unveil { from { opacity:0; } to { opacity:1; } }
+  @keyframes scene-glow { from { opacity:.15; } to { opacity:.38; } }
+  @keyframes scene-drift {
+    from { transform:translate(-27px,1px); opacity:.54; }
+    to { transform:translate(32px,-3px); opacity:.88; }
+  }
+}

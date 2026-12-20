@@ -6,13 +6,22 @@
     <radialGradient id="mist-falloff" r="50%">
       <stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="research-wisp">
+      <stop stop-color="var(--panel)"/><stop offset="1" stop-color="var(--panel)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="research-aureole">
+      <stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
     <mask id="valley-mist"><ellipse cx="210" cy="66" rx="229" ry="66" fill="url(#mist-falloff)"/></mask>
     <g id="ridge-pine" fill="currentColor">
       <path d="M0 1 1-9l-.6-6L2-25l-.1 10L2.7-9 2.2 1Z"/>
       <path d="M2-30 4-26 3-26 5-23l-3-1L0-22l-3 .2 3-2-1-.3 2-2ZM2-23l5 3 1.7 2-5.7-1L2-21l-3.6 3.3-6.7 1.3 4.5-3.3 2.8-.5ZM2-18l4 1.8 5 3.7-5.5-1-4-2.6L-2-13l-7 1.4 3.3-3.6 3-.4ZM1.4-13l7 2.7 3 3.2-8-2.8-1.9-1.7L-4-7.8l-6 .5 3-2.6 4.4-.9Z"/>
     </g>
   </defs>
-  <g mask="url(#valley-mist)">
+  <g mask="url(#valley-mist)" class="research-scene">
+    <g class="research-weather" opacity="0">
+      <ellipse class="research-halo" cx="255" cy="39" rx="53" ry="44" fill="url(#research-aureole)"/>
+    </g>
     <circle cx="255" cy="39" r="17" class="research-sun"/>
     <g class="research-moon" fill="currentColor">
       <path d="M259 19a19 19 0 1 0 14 28 17 17 0 0 1-14-28Z"/>
@@ -24,6 +33,10 @@
       <path opacity=".27" d="m0 65 18 3 30-13 18-3 21-9 20 7 22-5 16-9 4 1 8-5 7 2 15 11 11 3 10 6 7-1 9 5 13-4 12-9 7 2 10-6 5 1 8-5 5 2 13-7 18 5 10 8 14 3 15 12 43 7 31-2v38H0Z"/>
       <path opacity=".44" d="m0 73 32-15 14 3 7-5 9-1 12-7 17-15 6 1 9-4 15 12 8 2 7 8 12 3 7 6 12 4 11 7 17 3 15 8H0Z"/>
       <path opacity=".43" d="M147 91q23-11 37-10l20-6 18-2 14-7 10 1 12-5 9 1 26-12 8 2 18-8 6 1 11-9 5 1 17-8 22 16 20 4 24 8v46Z"/>
+      <g class="research-weather" opacity="0" fill="url(#research-wisp)">
+        <ellipse class="research-valley" cx="122" cy="63" rx="92" ry="14"/>
+        <ellipse class="research-foothills" cx="285" cy="77" rx="109" ry="11"/>
+      </g>
       <path opacity=".7" d="m-5 48 20 4 29 13 11 2 12 7 22 2 22 7 19 2 17 6 11 5 20 1 39 11H-5Z"/>
       <path opacity=".86" d="m220 119 31-11 31-5 10-6 19-3 16-9 18-4 13-13 9 1 22-16 36-2v74Z"/>
     </g>

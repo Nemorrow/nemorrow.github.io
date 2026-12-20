@@ -1,0 +1,67 @@
+/* Offer focus once a thread exists. Keep an exit even on a fresh chat. */
+.research-desk:not([data-focus-mode]):not(:has(#research-chat:not([hidden]) .research-scroll:not([hidden]))) #research-focus,
+#research-focus[aria-expanded="false"] path:last-child,
+#research-focus[aria-expanded="true"] path:first-child {
+  display:none;
+}
+#research-focus[data-tapped] { outline:none; }
+#research-focus[data-tapped]::after { visibility:hidden; opacity:0; }
+
+html.quiet-home-page:has(.research-desk[data-focus-mode]) {
+  overflow:hidden;
+  overscroll-behavior:none;
+  scroll-behavior:auto;
+}
+.research-desk[data-focus-mode] {
+  height:var(--inline-height);
+  padding-top:0;
+}
+.research-desk[data-focus-mode] .research-fold {
+  position:fixed;
+  z-index:100;
+  inset:var(--focus-top,0px) 0 auto;
+  height:var(--visible-height);
+  background:var(--panel);
+  overscroll-behavior:none;
+}
+.research-desk[data-focus-mode] .research-sheet {
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  margin:0;
+  padding-top:env(safe-area-inset-top);
+  padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right));
+  border:0;
+  border-radius:0;
+}
+.research-desk[data-focus-mode] .research-head {
+  width:100%;
+  flex:none;
+  padding-block:clamp(.4rem,2.2dvh,1.5rem);
+}
+.research-desk[data-focus-mode] #research-chat {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  min-width:0;
+}
+.research-desk[data-focus-mode] .research-scroll {
+  flex:1;
+  min-height:0;
+  max-height:none;
+}
+.research-desk[data-focus-mode] .research-foot {
+  flex:none;
+  margin-top:auto;
+  padding-bottom:max(clamp(.75rem,3.25dvh,2.25rem),env(safe-area-inset-bottom));
+}
+.research-desk[data-focus-mode] #research-note {
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  padding:1rem .3rem max(1.25rem,env(safe-area-inset-bottom));
+  scrollbar-width:thin;
+}
+.research-desk[data-short-reader] .research-head { padding-block:0; }
+.research-desk[data-short-reader] .research-foot { padding-block:.35rem; }

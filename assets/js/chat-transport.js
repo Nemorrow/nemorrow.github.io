@@ -1,25 +1,64 @@
 // Only message form handling and bounded conversation transport live on the client.
 export const chatLimits = {bytes:96 * 1024, turns:128, answer:4096};
 
-// Keep complete turns. When a very long thread approaches the transport budget,
-// retain older questions and their paper order before dropping the oldest turns.
-export function conversationHistory(turns) {
+// Keep short exchanges intact. Under pressure keep recent turns, the opening
+// brief, and older replies related to the new question. Always preserve order.
+// All ranking happens in this page; no conversation storage or extra request.
+function terms(text) {
+  const tokens=text.normalize('NFKC').toLowerCase().match(/[\p{Script=Han}]+|[\p{L}\d_]+/gu)||[];
+  const out=new Set();
+  for(const word of tokens){
+    if(/^\p{Script=Han}/u.test(word)) {
+      const chars=Array.from(word);
+      for(let i=1;i<chars.length;i++)out.add(chars[i-1]+chars[i]);
+    } else if(word.length>2||/^\d+$/.test(word))out.add(word);
+  }
+  return out;
+}
+const cutMark='\n[…]\n';
+function shorten(text,limit) {
+  const points=Array.from(text);
+  if(points.length<=limit)return text;
+  const end=Math.floor(limit/3);
+  return points.slice(0,limit-end-cutMark.length).join('')+cutMark+points.slice(-end).join('');
+}
+export function conversationHistory(turns,question='') {
   const encoder = new TextEncoder();
   const size = value => encoder.encode(JSON.stringify(value)).length;
-  const budget = chatLimits.bytes - 4096; // room for the latest 600-character question and envelope
-  const history = turns.slice(-chatLimits.turns).map(turn => ({
-    ...turn, answer:[...turn.answer].slice(0,chatLimits.answer).join('')
-  }));
+  const budget = chatLimits.bytes - 4096;
+  const history=turns.slice(-chatLimits.turns).map(t=>({...t,answer:shorten(t.answer,chatLimits.answer)}));
+  let compacted=history.length!==turns.length || history.some((turn,i)=>turn.answer!==turns[turns.length-history.length+i].answer);
   let bytes=size(history);
-  let compacted=turns.length!==history.length || history.some((turn,i)=>turn.answer!==turns[turns.length-history.length+i].answer);
-  for (const turn of history) {
-    if (bytes<=budget) break;
-    bytes-=size(turn.answer)-2;
-    turn.answer='';
-    compacted=true;
+  if(bytes<=budget)return {history,compacted};
+  const query=terms(question);
+  const freq=new Map();
+  const ranked=history.map((turn,i)=>{
+    const hits=[...terms(turn.question+' '+turn.answer)].filter(w=>query.has(w));
+    for(const w of hits)freq.set(w,(freq.get(w)||0)+1);
+    return {turn,i,hits};
+  });
+  for(const row of ranked){
+    const overlap=row.hits.reduce((sum,w)=>sum+1/freq.get(w),0);
+    row.score=(row.i>=history.length-3?100:0)+(row.i===0?2:0)+Math.min(10,overlap)+row.i/history.length;
   }
-  while (bytes>budget) bytes-=size(history.shift())+1;
-  return {history,compacted};
+  ranked.sort((a,b)=>a.score-b.score);
+  // Drop verbose middle sections before discarding an older answer.
+  for(const limit of [192,0]){
+    for(const {turn,i} of ranked) {
+      if(bytes<=budget)break;
+      if(i>=history.length-3)continue;
+      const trimmed=limit?shorten(turn.answer,limit):'';
+      bytes-=size(turn.answer)-size(trimmed);
+      turn.answer=trimmed;
+    }
+  }
+  const drop=new Set();
+  for(const {turn} of ranked){
+    if(bytes<=budget)break;
+    bytes-=size(turn)+1;
+    drop.add(turn);
+  }
+  return {history:history.filter(t=>!drop.has(t)),compacted:true};
 }
 
 // Contact details are handled separately, before a question can reach the model.
