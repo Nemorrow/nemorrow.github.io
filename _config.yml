@@ -343,5 +343,5 @@ visitor_analytics:
 
 # Only the public API addresses belong in this repository.
 research_assistant:
-  endpoint: "https://shiye-research.shiyelei.workers.dev/ask"
-  contact_endpoint: "https://shiye-research.shiyelei.workers.dev/contact"
+  endpoint: "https://api.shiyelei.com/ask"
+  contact_endpoint: "https://api.shiyelei.com/contact"
