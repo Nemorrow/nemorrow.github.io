@@ -1,3 +1,4 @@
+import { warmChat, connectChat } from './chat-connection.js?v=1';
 import { setupFocus } from './chat-focus.js?v=1';
 import { enhanceReading } from './chat-reading.js?v=1';
 import { composer, questionLimit } from './chat-compose.js?v=2';
@@ -37,10 +38,19 @@ function titled(node, label) {
 }
 
 async function streamReply(endpoint, request, signal, update, activity) {
-  const response = await fetch(endpoint, {
-    method:'POST', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
-    headers:{'Content-Type':'application/json'}, body:JSON.stringify(request), signal
-  });
+  // Browser-only numeric durations, one sample per stage. Never send
+  // question text, IDs or client timing beacons to the site.
+  const start=performance.now();
+  function measure(stage){
+    try {
+      const name='toor:'+stage;
+      performance.clearMeasures(name);
+      performance.measure(name,{start,end:performance.now()});
+    } catch { /* Optional User Timing support. */ }
+  }
+  const response = await connectChat(endpoint,request,signal,activity);
+  measure('headers');
+  activity('answering');
   if (response.status===422) {
     const {error}=await response.json().catch(()=>({})) || {};
     throw Error(error==='use_contact' ? error : '422');
@@ -50,7 +60,7 @@ async function streamReply(endpoint, request, signal, update, activity) {
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let pending = '', text = '', links=[], paperFocus=[], contact;
+  let pending = '', text = '', links=[], paperFocus=[], contact, measured=false;
   try {
     for (;;) {
       const chunk = await reader.read();
@@ -61,17 +71,22 @@ async function streamReply(endpoint, request, signal, update, activity) {
       for (const line of lines) {
         if (!line.startsWith('data:')) continue;
         const payload = line.slice(5).trim();
-        if (payload === '[DONE]' && text.trim()) return {text:text.trim(),links,paperFocus,contact};
+        if (payload === '[DONE]' && text.trim()) {
+          measure('complete');
+          return {text:text.trim(),links,paperFocus,contact};
+        }
         if (!payload) continue;
         const event = JSON.parse(payload);
-        // A lookup supersedes its provisional draft, including on retry.
-        if (event.web==='researching' && text) { text=''; update(text); }
+        // Visible prose is append-only. If a future backend breaks that
+        // contract, keep the committed prefix and offer a manual continuation.
+        if (event.web && text.trim()) throw Error('Interrupted stream');
         if (typeof event.web === 'string') activity(event.web);
         if (event.contact==='contact' || event.contact==='note') contact=event.contact;
         if (Array.isArray(event.links)) links=event.links;
         if (Array.isArray(event.paperFocus)) paperFocus=event.paperFocus;
         const part = event.choices?.[0]?.delta?.content;
         if (typeof part === 'string' && part) {
+          if(!measured && part.trim()){ measure('first-text'); measured=true; }
           text += part;
           update(text);
         }
@@ -827,6 +842,7 @@ function init() {
       if (replace || active!==job || job.partial?.trim()) return;
       let caption;
       switch (phase) {
+        case 'reconnecting': caption=chinese?'正在重新连接':'Reconnecting'; break;
         case 'researching': caption=chinese?'正在查阅资料':'Looking that up'; break;
         case 'searching': caption=chinese?'正在搜索网页':'Searching the web'; break;
         case 'reading': caption=chinese?'正在阅读网页':'Reading the page'; break;
@@ -891,6 +907,8 @@ function init() {
       const reason=failure==='403' ? t('Chat is unavailable from this page.', '当前页面无法使用在线对话。')
         : failure==='use_contact' ? t('Use the separate form for a private note.', '请在独立表单中填写留言。')
         : failure==='422' ? t('Please rephrase and leave out sensitive details.', '请换个问法，并去掉敏感信息。')
+        : failure==='409' ? t('The first request was received, but the connection was lost.', '问题已送达，但连接已断开。')
+        : failure==='network' ? t('Connection lost. Try again when online.', '连接中断，请在网络恢复后重试。')
         : failure==='429' ? t('Limit reached. Please try again later.', '已达限额，请稍后再试。')
         : job.partial?.trim() ? t('Reply interrupted.', '回答中断。')
         : t('Chat temporarily unavailable.', '对话暂时不可用。');
@@ -906,6 +924,7 @@ function init() {
 
   function openDesk(trigger, fromShortcut=false) {
     if (opened || document.querySelector('dialog[open]')) return;
+    warmChat(endpoint);
     opener=trigger;
     returnY = fromShortcut && launch.getBoundingClientRect().bottom < 0 ? window.scrollY : null;
     unread=false;
