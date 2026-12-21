@@ -1,4 +1,4 @@
-import { warmChat, connectChat } from './chat-connection.js?v=1';
+import { warmChat, connectChat } from './chat-connection.js?v=2';
 import { setupFocus } from './chat-focus.js?v=1';
 import { enhanceReading } from './chat-reading.js?v=1';
 import { composer, questionLimit } from './chat-compose.js?v=2';
@@ -48,9 +48,21 @@ async function streamReply(endpoint, request, signal, update, activity) {
       performance.measure(name,{start,end:performance.now()});
     } catch { /* Optional User Timing support. */ }
   }
-  const response = await connectChat(endpoint,request,signal,activity);
-  measure('headers');
-  activity('answering');
+  let headers=false,measured=false;
+  function show(text) {
+    if(!measured && text.trim()){ measure('first-text'); measured=true; }
+    update(text);
+  }
+  const reply=await connectChat(endpoint,request,signal,activity,async(response,attempt)=>{
+    if(!headers){measure('headers');headers=true;}
+    attempt.phase('answering');
+    return readAnswer(response,attempt,show);
+  });
+  measure('complete');
+  return reply;
+}
+
+async function readAnswer(response, attempt, show) {
   if (response.status===422) {
     const {error}=await response.json().catch(()=>({})) || {};
     throw Error(error==='use_contact' ? error : '422');
@@ -60,7 +72,7 @@ async function streamReply(endpoint, request, signal, update, activity) {
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let pending = '', text = '', links=[], paperFocus=[], contact, measured=false;
+  let pending = '', text = '', links=[], paperFocus=[], contact;
   try {
     for (;;) {
       const chunk = await reader.read();
@@ -72,7 +84,6 @@ async function streamReply(endpoint, request, signal, update, activity) {
         if (!line.startsWith('data:')) continue;
         const payload = line.slice(5).trim();
         if (payload === '[DONE]' && text.trim()) {
-          measure('complete');
           return {text:text.trim(),links,paperFocus,contact};
         }
         if (!payload) continue;
@@ -80,15 +91,14 @@ async function streamReply(endpoint, request, signal, update, activity) {
         // Visible prose is append-only. If a future backend breaks that
         // contract, keep the committed prefix and offer a manual continuation.
         if (event.web && text.trim()) throw Error('Interrupted stream');
-        if (typeof event.web === 'string') activity(event.web);
+        if (typeof event.web === 'string') attempt.phase(event.web);
         if (event.contact==='contact' || event.contact==='note') contact=event.contact;
         if (Array.isArray(event.links)) links=event.links;
         if (Array.isArray(event.paperFocus)) paperFocus=event.paperFocus;
         const part = event.choices?.[0]?.delta?.content;
         if (typeof part === 'string' && part) {
-          if(!measured && part.trim()){ measure('first-text'); measured=true; }
           text += part;
-          update(text);
+          attempt.append(text,show);
         }
       }
     }
@@ -924,7 +934,7 @@ function init() {
 
   function openDesk(trigger, fromShortcut=false) {
     if (opened || document.querySelector('dialog[open]')) return;
-    warmChat(endpoint);
+    warmChat(endpoint,true);
     opener=trigger;
     returnY = fromShortcut && launch.getBoundingClientRect().bottom < 0 ? window.scrollY : null;
     unread=false;
@@ -998,6 +1008,9 @@ function init() {
     (touch.matches ? reset : input).focus({preventScroll:true});
   });
   close.addEventListener('click', () => dismiss());
+  for (const event of ['pointerenter','focus']) {
+    launch.addEventListener(event,()=>warmChat(endpoint),{once:true});
+  }
   launch.addEventListener('click',()=>opened ? dismiss() : openDesk(launch));
   launch.hidden=false;
   launchState();
